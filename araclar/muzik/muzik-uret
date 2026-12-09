@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+usage() { echo 'Kullanım: muzik-uret "türler, ruh hali, enstrümanlar" cikti.wav [--sure 30] [--bpm 100] [--sozsuz]' >&2; exit 2; }
+(($# >= 2)) || usage
+caption=$1; output=$2; shift 2
+sure=30; bpm=100
+while (($#)); do
+  case "$1" in
+    --sure) (($# >= 2)) || usage; sure=$2; shift 2;;
+    --bpm) (($# >= 2)) || usage; bpm=$2; shift 2;;
+    --sozsuz) shift;;
+    *) usage;;
+  esac
+done
+[[ -n "$caption" && "$output" == *.wav && "$sure" =~ ^[0-9]+$ && "$bpm" =~ ^[0-9]+$ ]] || usage
+((sure >= 10 && sure <= 600 && bpm >= 30 && bpm <= 300)) || usage
+[[ ! -e "$output" ]] || { echo 'Çıktı zaten var.' >&2; exit 2; }
+project="$ROOT/ace-step-1.5"
+[[ -d "$project/checkpoints/acestep-v15-turbo" && -x "$project/.venv/bin/python" ]] || { echo 'Yerel model veya Python ortamı eksik.' >&2; exit 1; }
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# Config anahtarları cli.py defaults sözlüğünden alınmıştır.
+CAPTION="$caption" PROJECT="$project" TMP="$tmp" SURE="$sure" BPM="$bpm" python3 - <<'PYCONFIG'
+import json, os
+from pathlib import Path
+q=lambda x: json.dumps(x, ensure_ascii=False)
+Path(os.environ['TMP'], 'config.toml').write_text('\n'.join([
+    'checkpoint_dir = '+q(os.environ['PROJECT']+'/checkpoints'),
+    'device = "mps"', 'backend = "mlx"',
+    'save_dir = '+q(os.environ['TMP']+'/output'),
+    'audio_format = "wav"', 'caption = '+q(os.environ['CAPTION']),
+    'lyrics = "[Instrumental]"', 'instrumental = true',
+    'duration = '+os.environ['SURE'], 'bpm = '+os.environ['BPM'],
+    'thinking = false',
+    'offload_to_cpu = true', 'offload_dit_to_cpu = true',
+])+'\n')
+PYCONFIG
+rm -f "$project/instruction.txt"
+(cd "$project" && { yes "" || true; } | HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$project/.venv/bin/python" cli.py --config "$tmp/config.toml" --backend mlx)
+produced=$(find "$tmp/output" -type f -name '*.wav' -print -quit)
+[[ -n "$produced" ]] || { echo 'ACE-Step WAV çıktı üretmedi.' >&2; exit 1; }
+mv "$produced" "$output"
+echo "Tamam: $output"

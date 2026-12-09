@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""kanca-denetle — ekran yazısı (yazı kancası) aday denetimi.
+
+Kurallar: Yazı Kancası Rehberi (Batuhanedits) + Ogilvy başlık kuralları,
+kasadaki [[Kurgu & Reklam — Çekirdek Kurallar]] "Ekran yazısı" bölümü.
+
+Kullanım:
+  kanca-denetle "Videonu ucuz gösteren | 3 telefon ayarı"
+  kanca-denetle -f adaylar.txt          # her satır bir aday, | = satır kırılımı
+  printf '...\n...' | kanca-denetle -   # stdin
+  kanca-denetle --json ...
+"""
+import json
+import re
+import sys
+
+YASAK_NOKTALAMA = "!?,:;…"
+BAGLAC = ["ama", "ve", "fakat", "ancak", "lakin", "çünkü", "aslında", "yani",
+          "bence", "gerçekten", "inanılmaz", "hatta", "bile", "işte", "şey",
+          "bu yüzden", "bu nedenle", "ayrıca", "zaten"]
+BELIRSIZ = ["birkaç", "bazı", "bazen", "çok", "epey", "biraz", "bir sürü",
+            "kısa sürede", "uzun zamandır", "uzun süre", "herkesin bildiği",
+            "bir çok", "birçok", "fazla", "az", "iyi bir", "güzel", "bir şey", "şeyler"]
+GUC = ["kimse söylemiyor", "kimsenin söylemediği", "kimsenin fark etmediği",
+       "kimse fark etmedi", "az kişi biliyor", "az bilinen", "gizli", "sır",
+       "perde arkası", "asıl sebep", "işin sırrı", "hata", "yanlış", "boşa",
+       "para yakıyorsun", "kaybettiren", "kaybediyorsun", "bitiren",
+       "geç kalmadan", "tuzak", "uyarı", "dur", "bırak", "tek adımda",
+       "tek değişiklik", "5 dakikada", "hazır", "kopyala", "kısa yol",
+       "zahmetsiz", "test ettim", "önce sonra", "kanıtlı", "gerçek rakam",
+       "kazanan", "işe yarayan", "yeni başlayan", "işletme sahibi", "ilk kez",
+       "herkes yanlış biliyor", "tersini yap", "artık işe yaramıyor",
+       "eski yöntem", "bedava", "ücretsiz", "yarı fiyatına", "son şans",
+       "sıfırdan", "tek başına", "ekipsiz", "yapay zekâyla", "yapay zekayla",
+       "bu ay", "bugün", "bir daha asla", "asla", "sadece", "formül",
+       "saniyede", "yeni", "neden", "nasıl", "ucuz", "kötü", "bozan", "öldüren", "vs", "değil"]
+OLUMSUZ_ISTISNA = {"inanılmaz", "olağanüstü"}
+BOS_VAAT = re.compile(r"\b(göstereceğim|anlatacağım|bahsedeceğim|konuşacağız|izleyin|yayında)\b")
+OLUMSUZ = re.compile(r"\b\w+(mez|maz|meyen|mayan|mezsen|mazsan)\b|\byok\b", re.I)
+
+
+def tr_lower(s):
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def kelimeler(satir):
+    return [k for k in re.split(r"\s+", satir.strip()) if k]
+
+
+def ifade_say(metin, liste):
+    bulunan = []
+    for ifade in sorted(liste, key=len, reverse=True):
+        desen = r"(?<!\w)" + re.escape(ifade) + r"(?!\w)"
+        if re.search(desen, metin):
+            bulunan.append(ifade)
+            metin = re.sub(desen, " ", metin)
+    return bulunan
+
+
+def denetle(aday):
+    satirlar = [s.strip() for s in aday.split("|") if s.strip()]
+    duz = " ".join(satirlar)
+    kucuk = tr_lower(duz)
+    sorunlar, uyarilar, artilar = [], [], []
+    puan = 100
+
+    if len(satirlar) > 2:
+        sorunlar.append(f"{len(satirlar)} satır: en fazla 2 satır (kelime at, fontu küçültme)")
+        puan -= 25
+    for i, s in enumerate(satirlar, 1):
+        n = len(kelimeler(s))
+        if n > 5:
+            sorunlar.append(f"{i}. satır {n} kelime: satır başına en fazla 5")
+            puan -= 10
+    toplam = len(kelimeler(duz))
+    if toplam > 10:
+        sorunlar.append(f"toplam {toplam} kelime: sözün özeti 5–8 kelime olmalı")
+        puan -= 15
+    elif toplam > 8:
+        uyarilar.append(f"toplam {toplam} kelime: 5–8 hedefinin üstünde")
+        puan -= 5
+    elif toplam < 3:
+        uyarilar.append(f"toplam {toplam} kelime: konu ya da vaat eksik olabilir")
+        puan -= 10
+
+    # noktalama: parantez ve tırnak serbest; sayıdaki nokta (3.400) serbest
+    temiz = re.sub(r"(?<=\d)[.,](?=\d)", "", duz)
+    yasak = sorted({c for c in temiz if c in YASAK_NOKTALAMA} |
+                   ({"."} if re.search(r"\.", temiz) else set()))
+    if "..." in duz:
+        yasak = sorted(set(yasak) | {"…"})
+    if yasak:
+        sorunlar.append("yasak noktalama: " + " ".join(yasak) + " (yalnız parantez ve tırnak serbest)")
+        puan -= 15
+
+    b = ifade_say(kucuk, BAGLAC)
+    if b:
+        sorunlar.append("bağlaç/dolgu: " + ", ".join(b))
+        puan -= 8 * len(b)
+
+    bel = ifade_say(kucuk, BELIRSIZ)
+    if bel:
+        uyarilar.append("belirsiz kelime: " + ", ".join(bel) + " → rakam, süre ya da isim yaz")
+        puan -= 6 * len(bel)
+
+    g = ifade_say(kucuk, GUC)
+    if len(g) == 0:
+        uyarilar.append("güç kelimesi yok (merak, kayıp, hız, kanıt, kimlik ya da zıtlık ifadesi ekle)")
+        puan -= 8
+    elif len(g) > 2:
+        sorunlar.append(f"{len(g)} güç kelimesi ({', '.join(g)}): en fazla 2, fazlası reklam gibi okunur")
+        puan -= 10
+    else:
+        artilar.append("güç kelimesi: " + ", ".join(g))
+
+    if re.search(r"\d", duz):
+        artilar.append("net rakam var (gerçek olduğundan emin ol)")
+    else:
+        uyarilar.append("rakam/süre yok: sayılabilir bir şey ekle (adım, gün, hata sayısı)")
+        puan -= 6
+
+    if BOS_VAAT.search(kucuk):
+        sorunlar.append("boş vaat: ne göstereceğini söylemiyor; konuyu ve kazancı yaz ('Bugün size bir şey göstereceğim' kalıbı)")
+        puan -= 25
+
+    if any(m.group(0) not in OLUMSUZ_ISTISNA for m in OLUMSUZ.finditer(kucuk)):
+        uyarilar.append("olumsuz yapı: okuyucu eki atlayıp tersini okuyabilir (Ogilvy); olumlu vaat dene")
+        puan -= 4
+
+    if len(satirlar) == 2:
+        artilar.append("kırılım: '" + satirlar[0] + " / " + satirlar[1] + "' — anlamdan kırıldığını göz ile kontrol et")
+
+    return {"aday": aday, "puan": max(puan, 0), "kelime": toplam,
+            "satir": len(satirlar), "sorunlar": sorunlar,
+            "uyarilar": uyarilar, "artilar": artilar}
+
+
+def main(argv):
+    as_json = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv[0] == "-":
+        adaylar = [l for l in sys.stdin.read().splitlines() if l.strip()]
+    elif argv[0] == "-f":
+        with open(argv[1], encoding="utf-8") as fh:
+            adaylar = [l for l in fh.read().splitlines() if l.strip() and not l.startswith("#")]
+    else:
+        adaylar = argv
+    sonuc = sorted((denetle(a) for a in adaylar), key=lambda r: -r["puan"])
+    if as_json:
+        print(json.dumps(sonuc, ensure_ascii=False, indent=2))
+        return 0
+    for i, r in enumerate(sonuc, 1):
+        isaret = "✅" if r["puan"] >= 85 and not r["sorunlar"] else ("⚠️ " if r["puan"] >= 60 else "❌")
+        print(f"{isaret} {i}. [{r['puan']}] {r['aday']}  ({r['satir']} satır, {r['kelime']} kelime)")
+        for s in r["sorunlar"]:
+            print(f"     ❌ {s}")
+        for u in r["uyarilar"]:
+            print(f"     ⚠️  {u}")
+        for a in r["artilar"]:
+            print(f"     ＋ {a}")
+    print("\nSon kontrol (göz): konu + TEK vaat (dert/hayal/değişim) · üst üçte bir · yüz açık · ilk karede hazır · sesi kapalı 1 sn testi")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

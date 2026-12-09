@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Açık Blender oturumuna bir Python dosyası veya kod parçası gönderir."""
+import argparse
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('dosya', nargs='?', type=Path)
+    source.add_argument('-c', dest='kod')
+    parser.add_argument('--zaman-asimi', type=float, default=600)
+    parser.add_argument('--render-bekle', action='store_true')
+    args = parser.parse_args()
+    if args.zaman_asimi <= 0:
+        parser.error('zaman aşımı pozitif olmalı')
+    code = args.kod if args.kod is not None else args.dosya.read_text(encoding='utf-8')
+    subprocess.run([str(ROOT / 'bin' / 'blender-ac')], check=True)
+    outgoing = ROOT / 'giden'
+    if args.render_bekle:
+        for name in ('render-bitti.json', 'render-iptal.json'):
+            (outgoing / name).unlink(missing_ok=True)
+    name = f'{time.time_ns()}-{secrets.token_hex(5)}'
+    temp = ROOT / 'gelen' / (name + '.tmp')
+    target = ROOT / 'gelen' / (name + '.py')
+    temp.write_text(code, encoding='utf-8')
+    temp.replace(target)
+    deadline = time.monotonic() + args.zaman_asimi
+
+    def wait_result(paths):
+        while time.monotonic() < deadline:
+            for path in paths:
+                if path.is_file():
+                    return json.loads(path.read_text(encoding='utf-8'))
+            time.sleep(.2)
+        raise TimeoutError(f'{args.zaman_asimi:g} saniyede sonuç gelmedi')
+
+    result = wait_result([outgoing / (name + '.json')])
+    if result['cikti']:
+        print(result['cikti'], end='')
+    if not result['ok']:
+        print(result['hata'], file=sys.stderr)
+        return 1
+    if args.render_bekle:
+        result = wait_result([outgoing / 'render-bitti.json', outgoing / 'render-iptal.json'])
+        if result['cikti']:
+            print(result['cikti'], end='')
+        if not result['ok']:
+            print(result['hata'], file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, subprocess.CalledProcessError, TimeoutError) as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(1)

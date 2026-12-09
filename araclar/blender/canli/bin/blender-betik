@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+[ "$#" -ge 1 ] || { echo 'Kullanım: blender-betik BETİK [ARGÜMANLAR]' >&2; exit 2; }
+SCRIPT=$1
+shift
+BRIDGE=$(mktemp "${TMPDIR:-/tmp}/blender-betik.XXXXXXXX.py")
+python3 - "$SCRIPT" "$@" > "$BRIDGE" <<'PY'
+import sys
+from pathlib import Path
+path = str(Path(sys.argv[1]).resolve())
+args = sys.argv[2:]
+positional = 2 if Path(path).name == 'urun_donus.py' else 1
+for i in range(min(positional, len(args))):
+    args[i] = str(Path(args[i]).resolve())
+print('import sys')
+print('from pathlib import Path')
+print('sys.argv = ' + repr([path, '--', *args]))
+print('__file__ = ' + repr(path))
+print("__name__ = '__main__'")
+print('exec(compile(Path(__file__).read_text(encoding="utf-8"), __file__, "exec"), globals())')
+PY
+"$HERE/blender-calistir" "$BRIDGE"
+rm -f "$BRIDGE"

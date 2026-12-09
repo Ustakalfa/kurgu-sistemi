@@ -1,0 +1,8 @@
+$ parallax.py c1-kafe.png --hareket push --codec prores
+Model: Depth-Anything-V2-Small · aygıt: mps
+Derinlik süresi: 2.3 sn
+Kare 120/120
+Toplam süre: 94.2 sn
+$ takip.py kulaklik-orbit.mov --nokta 0,1470,2050
+Aygıt: mps; kare: 270; analiz: 256x256
+Bitti: 56.2 sn

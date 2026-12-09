@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+usage() { echo 'Kullanım: ses-temizle girdi.(mp4|mov|wav) [-o cikti] [--guc 0-100]' >&2; exit 2; }
+[[ $# -ge 1 ]] || usage
+input=$1; shift
+[[ -f "$input" ]] || { echo 'Girdi bulunamadı.' >&2; exit 2; }
+case "${input##*.}" in mp4|mov|wav|MP4|MOV|WAV) ;; *) usage;; esac
+output="${input%.*}-temiz.${input##*.}"
+guc=100
+while (($#)); do
+  case "$1" in
+    -o) (($# >= 2)) || usage; output=$2; shift 2;;
+    --guc) (($# >= 2)) || usage; guc=$2; shift 2;;
+    *) usage;;
+  esac
+done
+[[ "$guc" =~ ^([0-9]|[1-9][0-9]|100)$ ]] || usage
+[[ "$(cd "$(dirname "$input")" && pwd)/$(basename "$input")" != "$(cd "$(dirname "$output")" && pwd)/$(basename "$output")" ]] || { echo 'Girdi ezilemez.' >&2; exit 2; }
+[[ ! -e "$output" ]] || { echo 'Çıktı zaten var.' >&2; exit 2; }
+[[ "${input##*.}" == "${output##*.}" ]] || { echo 'Çıktı uzantısı girdiye eşit olmalı.' >&2; exit 2; }
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+ffmpeg -hide_banner -loglevel error -n -i "$input" -map 0:a:0 -af highpass=f=70 -ar 48000 -ac 1 -c:a pcm_s16le "$tmp/girdi.wav"
+"$ROOT/deep-filter/deep-filter-0.5.6-aarch64-apple-darwin" --atten-lim-db "$guc" -o "$tmp/df" "$tmp/girdi.wav"
+clean=$(find "$tmp/df" -type f -name '*.wav' -print -quit)
+[[ -n "$clean" ]] || { echo 'DeepFilter çıktı üretmedi.' >&2; exit 1; }
+noise() {
+  ffmpeg -hide_banner -nostats -i "$1" -af 'astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level' -f null - 2>&1 | awk -F= '/lavfi.astats.Overall.RMS_level=/ {if ($2+0 < -35 && $2+0 > -120) {sum+=$2; n++}} END {if(n) printf "%.1f dBFS (%d sessiz pencere)",sum/n,n; else print "sessiz bölüm saptanmadı"}'
+}
+echo "Gürültü tabanı önce: $(noise "$tmp/girdi.wav")"
+echo "Gürültü tabanı sonra: $(noise "$clean")"
+if [[ "${input##*.}" == wav || "${input##*.}" == WAV ]]; then
+  ffmpeg -hide_banner -loglevel error -n -i "$clean" -af 'loudnorm=I=-14:TP=-1:LRA=11' -ar 48000 -c:a pcm_s24le "$output"
+else
+  ffmpeg -hide_banner -loglevel error -n -i "$input" -i "$clean" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 320k -shortest "$tmp/birlesik.${input##*.}"
+  if ! "$ROOT/teslim/teslim-ses" "$tmp/birlesik.${input##*.}" -o "$output"; then
+    echo 'Kısa/sessiz klipte teslim-ses ölçümü başarısız; tek geçişli -14 LUFS / -1 dBTP uygulanıyor.' >&2
+    ffmpeg -hide_banner -loglevel error -n -i "$tmp/birlesik.${input##*.}" -map 0:v:0 -map 0:a:0 -c:v copy -af 'loudnorm=I=-14:TP=-1:LRA=11' -c:a aac -b:a 320k "$output"
+  fi
+  if [[ ! -e "$output" ]]; then
+    cp "$tmp/birlesik.${input##*.}" "$output"
+  fi
+fi
+echo "Tamam: $output"

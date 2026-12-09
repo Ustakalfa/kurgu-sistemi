@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""FilmCraft teslim sesini ölçer ve gerekirse düzeltir."""
+import argparse
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+RED = '\033[31m'
+GREEN = '\033[32m'
+RESET = '\033[0m'
+
+
+def run(args):
+    p = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode:
+        raise RuntimeError(p.stderr[-3000:] or p.stdout[-3000:])
+    return p
+
+
+def probe(path):
+    return json.loads(run(['ffprobe', '-v', 'error', '-show_format', '-show_streams', '-of', 'json', str(path)]).stdout)
+
+
+def measure(path):
+    # Ölçüm filtreleri ayrı çalışır: ebur128 özetleri ile astats değerleri karışmaz.
+    e = run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-map', '0:a:0',
+             '-af', 'ebur128=peak=true', '-f', 'null', '-']).stderr
+    a = run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-map', '0:a:0',
+             '-af', 'astats=metadata=0:reset=0', '-f', 'null', '-']).stderr
+    def last(pattern, source):
+        found = re.findall(pattern, source, re.M)
+        if not found:
+            raise RuntimeError(f'Ölçüm değeri bulunamadı: {pattern}')
+        return float(found[-1])
+    return {'I': last(r'^\s*I:\s*([-+\d.]+) LUFS', e),
+            'TP': last(r'^\s*Peak:\s*([-+\d.]+) dBFS', e),
+            'LRA': last(r'^\s*LRA:\s*([-+\d.]+) LU', e),
+            'flat': last(r'Flat factor:\s*([-+\d.]+)', a)}
+
+
+def norm_first(path, target, tp):
+    p = run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-map', '0:a:0',
+             '-af', f'loudnorm=I={target}:TP={tp}:LRA=11:print_format=json', '-f', 'null', '-'])
+    blocks = re.findall(r'\{\s*"input_i".*?\}', p.stderr, re.S)
+    if not blocks:
+        raise RuntimeError('İlk loudnorm geçişi ölçüm üretmedi.')
+    return json.loads(blocks[-1])
+
+
+def fmt(value):
+    return '—' if value is None else f'{value:.2f}'
+
+
+def report(before, after, d0, d1):
+    print('Ölçüm             Önce        Sonra')
+    print('------------------------------------')
+    for label, key, unit in [('LUFS', 'I', 'LUFS'), ('True peak', 'TP', 'dBTP'),
+                             ('LRA', 'LRA', 'LU'), ('Flat factor', 'flat', '')]:
+        print(f'{label:<18} {fmt(before[key]):>7} {unit:<5} {fmt(after[key]) if after else "—":>7} {unit if after else ""}')
+    print(f'{"Süre farkı":<18} {"0.00":>7} s     {fmt(d1-d0) if d1 is not None else "—":>7} s')
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Teslim videosunun sesini ölçer ve tepe sınırına getirir.')
+    ap.add_argument('girdi', type=Path)
+    ap.add_argument('-o', '--cikti', type=Path)
+    ap.add_argument('--hedef', type=float, default=-14)
+    ap.add_argument('--tepe', type=float, default=-1)
+    ap.add_argument('--olc', action='store_true')
+    opt = ap.parse_args()
+    source = opt.girdi.expanduser().resolve()
+    if not source.is_file():
+        ap.error('Girdi dosyası bulunamadı.')
+    if source.suffix.lower() not in ('.mp4', '.mov'):
+        ap.error('Girdi MP4 veya MOV olmalı.')
+    info = probe(source)
+    audio = [s for s in info['streams'] if s['codec_type'] == 'audio']
+    if not audio:
+        print('HATA: Girdide ses akışı yok.', file=sys.stderr)
+        return 1
+    before = measure(source)
+    d0 = float(info['format']['duration'])
+    if opt.olc:
+        report(before, None, d0, None)
+        return 0
+    output = (opt.cikti.expanduser() if opt.cikti else source.with_name(source.stem + '-teslim' + source.suffix)).resolve()
+    if output == source:
+        ap.error('Girdi dosyası asla ezilemez.')
+    if output.exists():
+        ap.error('Çıktı zaten var; üzerine yazılmadı.')
+    if output.suffix.lower() != source.suffix.lower():
+        ap.error('Çıktı uzantısı girdi uzantısıyla aynı olmalı.')
+    needs = before['TP'] > opt.tepe or abs(before['I'] - opt.hedef) > 1
+    if not needs:
+        print('Düzeltme gerekmiyor; girdi korundu.')
+        report(before, before, d0, d0)
+        return 0
+    norm_tp = opt.tepe - 0.5
+    first = norm_first(source, opt.hedef, norm_tp)
+    linear = 10 ** (opt.tepe / 20)
+    filt = (f'loudnorm=I={opt.hedef}:TP={norm_tp}:LRA=11:'
+            f'measured_I={first["input_i"]}:measured_TP={first["input_tp"]}:'
+            f'measured_LRA={first["input_lra"]}:measured_thresh={first["input_thresh"]}:'
+            f'offset={first["target_offset"]}:linear=true,'
+            f'aresample=192000,alimiter=limit={linear:.10f}:attack=2:release=80:level=false,'
+            'aresample=48000')
+    is_mov = source.suffix.lower() == '.mov' or any(s.get('codec_name', '').startswith('prores') for s in info['streams'])
+    cmd = ['ffmpeg', '-hide_banner', '-nostats', '-n', '-i', str(source), '-map', '0',
+           '-c', 'copy', '-c:a', 'pcm_s24le' if is_mov else 'aac']
+    if not is_mov:
+        cmd += ['-b:a', '320k', '-movflags', '+faststart']
+    cmd += ['-filter:a', filt, str(output)]
+    run(cmd)
+    after = measure(output)
+    out_info = probe(output)
+    d1 = float(out_info['format']['duration'])
+    report(before, after, d0, d1)
+    fps = next((s.get('avg_frame_rate', '0/0') for s in info['streams'] if s['codec_type'] == 'video'), '0/0')
+    n, den = map(int, fps.split('/'))
+    frame = den / n if n else 1 / 24
+    if after['TP'] > opt.tepe or after['flat'] > 0 or abs(d1-d0) > frame + 0.001:
+        print(RED + 'HATA: Çıktı teslim sınırını veya süre koşulunu karşılamıyor.' + RESET)
+        return 1
+    print(GREEN + f'TAMAM: {output}' + RESET)
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (RuntimeError, ValueError, OSError) as exc:
+        print(RED + f'HATA: {exc}' + RESET, file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,84 @@
+{
+  "mcpServers": {
+    "filmcraft": {
+      "command": "$HOME/.local/bin/filmcraft-kopru",
+      "args": [
+        "mcp",
+        "--bridge",
+        "127.0.0.1:9876"
+      ]
+    },
+    "filmcraft-headless": {
+      "command": "$HOME/.local/bin/filmcraft-cli",
+      "args": [
+        "mcp"
+      ]
+    },
+    "effectcraft": {
+      "command": "$HOME/.local/bin/effectcraft-cli",
+      "args": [
+        "mcp",
+        "--bridge",
+        "9877"
+      ]
+    },
+    "effectcraft-headless": {
+      "command": "$HOME/.local/bin/effectcraft-cli",
+      "args": [
+        "mcp",
+        "--autosave"
+      ]
+    },
+    "soundcraft": {
+      "command": "$HOME/.local/bin/soundcraft-cli",
+      "args": [
+        "mcp",
+        "--connect",
+        "7801"
+      ]
+    },
+    "soundcraft-headless": {
+      "command": "$HOME/.local/bin/soundcraft-cli",
+      "args": [
+        "mcp"
+      ]
+    },
+    "vectorcraft": {
+      "command": "$HOME/.local/bin/vectorcraft-cli",
+      "args": [
+        "mcp",
+        "--connect",
+        "127.0.0.1:7979"
+      ]
+    },
+    "vectorcraft-headless": {
+      "command": "$HOME/.local/bin/vectorcraft-cli",
+      "args": [
+        "mcp",
+        "--headless"
+      ]
+    },
+    "pdfcraft": {
+      "command": "$HOME/.local/bin/pdfcraft-cli",
+      "args": [
+        "mcp"
+      ]
+    },
+    "photocraft": {
+      "command": "$HOME/.local/bin/photocraft-cli",
+      "args": [
+        "mcp",
+        "--bridge",
+        "127.0.0.1:7878",
+        "--control-token-file",
+        "$HOME/.config/photocraft/control-token"
+      ]
+    },
+    "photocraft-headless": {
+      "command": "$HOME/.local/bin/photocraft-cli",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

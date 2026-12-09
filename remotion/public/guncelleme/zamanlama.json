@@ -1,0 +1,486 @@
+{
+ "seg": [
+  {
+   "a": 0.0,
+   "b": 3.2,
+   "t": 0.0,
+   "l": "kanca"
+  },
+  {
+   "a": 3.5,
+   "b": 6.55,
+   "t": 3.35,
+   "l": "guncelledik"
+  },
+  {
+   "a": 9.15,
+   "b": 11.88,
+   "t": 6.65,
+   "l": "derinlik1"
+  },
+  {
+   "a": 15.36,
+   "b": 18.44,
+   "t": 9.58,
+   "l": "derinlik2"
+  },
+  {
+   "a": 22.72,
+   "b": 31.0,
+   "t": 13.01,
+   "l": "takip"
+  },
+  {
+   "a": 33.22,
+   "b": 39.7,
+   "t": 21.64,
+   "l": "sabitleme"
+  },
+  {
+   "a": 110.8,
+   "b": 113.22,
+   "t": 33.1,
+   "l": "yerel"
+  },
+  {
+   "a": 113.32,
+   "b": 115.8,
+   "t": 35.62,
+   "l": "bulut"
+  },
+  {
+   "a": 126.68,
+   "b": 128.914,
+   "t": 38.6,
+   "l": "cta"
+  }
+ ],
+ "kelimeler": [
+  {
+   "s": 0.06,
+   "e": 0.15,
+   "w": "Bu",
+   "seg": "kanca"
+  },
+  {
+   "s": 0.15,
+   "e": 0.75,
+   "w": "fotoğraf",
+   "seg": "kanca"
+  },
+  {
+   "s": 0.75,
+   "e": 1.35,
+   "w": "aslında",
+   "seg": "kanca"
+  },
+  {
+   "s": 1.35,
+   "e": 1.54,
+   "w": "hiç",
+   "seg": "kanca"
+  },
+  {
+   "s": 1.54,
+   "e": 2.08,
+   "w": "hareket",
+   "seg": "kanca"
+  },
+  {
+   "s": 2.08,
+   "e": 3.08,
+   "w": "etmiyordu.",
+   "seg": "kanca"
+  },
+  {
+   "s": 3.41,
+   "e": 3.53,
+   "w": "Nexus'ta",
+   "seg": "guncelledik"
+  },
+  {
+   "s": 3.53,
+   "e": 3.91,
+   "w": "kurgu",
+   "seg": "guncelledik"
+  },
+  {
+   "s": 3.91,
+   "e": 4.76,
+   "w": "sistemimizi",
+   "seg": "guncelledik"
+  },
+  {
+   "s": 4.76,
+   "e": 5.21,
+   "w": "baştan",
+   "seg": "guncelledik"
+  },
+  {
+   "s": 5.21,
+   "e": 6.31,
+   "w": "güncelledik.",
+   "seg": "guncelledik"
+  },
+  {
+   "s": 6.76,
+   "e": 6.82,
+   "w": "1.",
+   "seg": "derinlik1"
+  },
+  {
+   "s": 6.82,
+   "e": 6.95,
+   "w": "Tek",
+   "seg": "derinlik1"
+  },
+  {
+   "s": 6.95,
+   "e": 7.19,
+   "w": "bir",
+   "seg": "derinlik1"
+  },
+  {
+   "s": 7.19,
+   "e": 7.79,
+   "w": "fotoğrafa",
+   "seg": "derinlik1"
+  },
+  {
+   "s": 7.79,
+   "e": 8.35,
+   "w": "derinlik",
+   "seg": "derinlik1"
+  },
+  {
+   "s": 8.35,
+   "e": 9.22,
+   "w": "veriyoruz.",
+   "seg": "derinlik1"
+  },
+  {
+   "s": 9.66,
+   "e": 9.72,
+   "w": "Kamera",
+   "seg": "derinlik2"
+  },
+  {
+   "s": 9.72,
+   "e": 10.18,
+   "w": "sahnenin",
+   "seg": "derinlik2"
+  },
+  {
+   "s": 10.18,
+   "e": 10.41,
+   "w": "içine",
+   "seg": "derinlik2"
+  },
+  {
+   "s": 10.41,
+   "e": 11.12,
+   "w": "giriyor,",
+   "seg": "derinlik2"
+  },
+  {
+   "s": 11.12,
+   "e": 11.74,
+   "w": "etrafında",
+   "seg": "derinlik2"
+  },
+  {
+   "s": 11.74,
+   "e": 12.52,
+   "w": "dönüyor.",
+   "seg": "derinlik2"
+  },
+  {
+   "s": 13.07,
+   "e": 13.4,
+   "w": "2.",
+   "seg": "takip"
+  },
+  {
+   "s": 13.27,
+   "e": 13.96,
+   "w": "Nokta",
+   "seg": "takip"
+  },
+  {
+   "s": 13.96,
+   "e": 14.53,
+   "w": "takibi.",
+   "seg": "takip"
+  },
+  {
+   "s": 14.87,
+   "e": 15.2,
+   "w": "Ürününüz",
+   "seg": "takip"
+  },
+  {
+   "s": 15.2,
+   "e": 15.53,
+   "w": "elde",
+   "seg": "takip"
+  },
+  {
+   "s": 15.53,
+   "e": 16.22,
+   "w": "dönerken",
+   "seg": "takip"
+  },
+  {
+   "s": 16.22,
+   "e": 16.62,
+   "w": "fiyat",
+   "seg": "takip"
+  },
+  {
+   "s": 16.62,
+   "e": 17.27,
+   "w": "etiketi",
+   "seg": "takip"
+  },
+  {
+   "s": 17.27,
+   "e": 17.37,
+   "w": "ok",
+   "seg": "takip"
+  },
+  {
+   "s": 17.37,
+   "e": 17.59,
+   "w": "ya",
+   "seg": "takip"
+  },
+  {
+   "s": 17.59,
+   "e": 17.72,
+   "w": "da",
+   "seg": "takip"
+  },
+  {
+   "s": 17.72,
+   "e": 18.13,
+   "w": "yazı",
+   "seg": "takip"
+  },
+  {
+   "s": 18.13,
+   "e": 18.46,
+   "w": "ürüne",
+   "seg": "takip"
+  },
+  {
+   "s": 18.46,
+   "e": 19.33,
+   "w": "yapışıyor",
+   "seg": "takip"
+  },
+  {
+   "s": 19.39,
+   "e": 19.44,
+   "w": "ve",
+   "seg": "takip"
+  },
+  {
+   "s": 19.44,
+   "e": 19.77,
+   "w": "onunla",
+   "seg": "takip"
+  },
+  {
+   "s": 19.77,
+   "e": 20.08,
+   "w": "birlikte",
+   "seg": "takip"
+  },
+  {
+   "s": 20.08,
+   "e": 20.68,
+   "w": "hareket",
+   "seg": "takip"
+  },
+  {
+   "s": 20.68,
+   "e": 21.13,
+   "w": "ediyor.",
+   "seg": "takip"
+  },
+  {
+   "s": 21.72,
+   "e": 21.81,
+   "w": "3.",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 21.81,
+   "e": 22.94,
+   "w": "Sabitleme.",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 23.3,
+   "e": 23.36,
+   "w": "Elde",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 23.36,
+   "e": 24.0,
+   "w": "çekilmiş,",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 24.0,
+   "e": 24.65,
+   "w": "titreyen",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 24.65,
+   "e": 25.34,
+   "w": "görüntüyü",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 25.34,
+   "e": 25.84,
+   "w": "gimballa",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 25.84,
+   "e": 26.34,
+   "w": "çekilmiş",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 26.34,
+   "e": 26.43,
+   "w": "gibi",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 26.43,
+   "e": 27.04,
+   "w": "pürüzsüz",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 27.04,
+   "e": 27.22,
+   "w": "hale",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 27.22,
+   "e": 27.94,
+   "w": "getiriyoruz.",
+   "seg": "sabitleme"
+  },
+  {
+   "s": 33.2,
+   "e": 33.26,
+   "w": "Bütün",
+   "seg": "yerel"
+  },
+  {
+   "s": 33.26,
+   "e": 33.5,
+   "w": "bunlar",
+   "seg": "yerel"
+  },
+  {
+   "s": 33.5,
+   "e": 33.78,
+   "w": "kendi",
+   "seg": "yerel"
+  },
+  {
+   "s": 33.78,
+   "e": 34.65,
+   "w": "bilgisayarımızda",
+   "seg": "yerel"
+  },
+  {
+   "s": 34.65,
+   "e": 35.38,
+   "w": "çalışıyor.",
+   "seg": "yerel"
+  },
+  {
+   "s": 35.7,
+   "e": 35.76,
+   "w": "Bulut",
+   "seg": "bulut"
+  },
+  {
+   "s": 35.76,
+   "e": 36.13,
+   "w": "yok,",
+   "seg": "bulut"
+  },
+  {
+   "s": 36.13,
+   "e": 36.64,
+   "w": "abonelik",
+   "seg": "bulut"
+  },
+  {
+   "s": 36.64,
+   "e": 37.05,
+   "w": "yok,",
+   "seg": "bulut"
+  },
+  {
+   "s": 37.05,
+   "e": 37.48,
+   "w": "bekleme",
+   "seg": "bulut"
+  },
+  {
+   "s": 37.48,
+   "e": 37.98,
+   "w": "yok.",
+   "seg": "bulut"
+  },
+  {
+   "s": 38.66,
+   "e": 39.03,
+   "w": "Markanız",
+   "seg": "cta"
+  },
+  {
+   "s": 39.03,
+   "e": 39.19,
+   "w": "için",
+   "seg": "cta"
+  },
+  {
+   "s": 39.19,
+   "e": 39.29,
+   "w": "ne",
+   "seg": "cta"
+  },
+  {
+   "s": 39.29,
+   "e": 39.84,
+   "w": "yapalım?",
+   "seg": "cta"
+  },
+  {
+   "s": 39.84,
+   "e": 40.07,
+   "w": "Bize",
+   "seg": "cta"
+  },
+  {
+   "s": 40.07,
+   "e": 40.64,
+   "w": "yazın.",
+   "seg": "cta"
+  }
+ ]
+}

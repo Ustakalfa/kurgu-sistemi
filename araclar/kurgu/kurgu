@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Kurgu araçları için salt okunur giriş noktası ve hafif sağlık denetimi."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+BIN = Path.home() / '.local/bin'
+ZIMAGE = Path.home() / '.cache/huggingface/hub/models--mflux-community--z-image-turbo-mflux-q8'
+# Grup, ad, yol/komut, açıklama, örnek, belge, bağımlılıklar, güvenli sürüm bayrağı
+TOOLS = [
+ ('İzleme & analiz','ffprobe','ffprobe','Medya akışlarını inceler.','ffprobe girdi.mp4',None,[], '-version'),
+ ('İzleme & analiz','scenedetect','scenedetect','Sahne değişimlerini bulur.','scenedetect -i girdi.mp4 detect-content list-scenes',None,[],None),
+ ('İzleme & analiz','beyin-ara','beyin-ara','Yerel bilgi notlarında arama yapar.','beyin-ara "kurgu"',None,['ollama'],None),
+ ('Kesim & kurgu','FilmCraft','filmcraft-cli','FilmCraft komut satırı ile kurguyu yönetir.','filmcraft-cli girdi.mp4',None,['FilmCraft.app'],None),
+ ('Kesim & kurgu','filmcraft-ac','filmcraft-ac','FilmCraft uygulamasını açar.','filmcraft-ac',None,['FilmCraft.app'],None),
+ ('Kesim & kurgu','filmcraft-kopru','filmcraft-kopru','FilmCraft köprüsünü yönetir.','filmcraft-kopru durum',None,['FilmCraft.app'],None),
+ ('Kesim & kurgu','auto-editor','auto-editor','Sessizlikleri otomatik keser.','auto-editor girdi.mp4',None,[],None),
+ ('Kesim & kurgu','ffmpeg','ffmpeg','Medya dönüştürme ve birleştirme yapar.','ffmpeg -i girdi.mp4 cikti.mov',None,[], '-version'),
+ ('Altyazı','whisper-cli','whisper-cli','Yerel konuşma çözümleme yapar.','whisper-cli -m model.bin -f ses.wav',None,[],None),
+ ('Grafik & efekt','Remotion','npx','Kodla video grafiği oluşturur.','npx remotion compositions',None,[],None),
+ ('Grafik & efekt','HyperFrames','npx','HyperFrames grafik aracını çağırır.','npx hyperframes girdi.mp4',None,[],None),
+ ('Grafik & efekt','effectcraft-cli','effectcraft-cli','EffectCraft efekt komutlarını sunar.','effectcraft-cli girdi.mp4',None,['EffectCraft.app'],None),
+ ('Grafik & efekt','craft-ac','craft-ac','Craft uygulamalarını açar.','craft-ac effectcraft',None,[],None),
+ ('Görüntü onarım','temizle.sh','temizlik/temizle.sh','Videodaki nesneleri temizler.','temizlik/temizle.sh girdi.mp4 cikti.mp4 --nokta 0,500,350 --kutu 450,300,560,420','temizlik/KURULUM.md',['temizlik/modeller/lama_fp32.onnx','sam2-modeller'],None),
+ ('Ses & müzik','teslim-ses','teslim/teslim-ses','Videonun sesini −14 LUFS / −1 dBTP’ye getirir, görüntüye dokunmaz; FilmCraft export sonrası şart.','teslim/teslim-ses girdi.mp4 -o teslim.mp4','teslim/KULLANIM.md',[],None),
+ ('Ses & müzik','ses-temizle','ses/ses-temizle','Konuşma gürültüsünü temizler ve teslim sesini ayarlar.','ses/ses-temizle girdi.mp4 -o temiz.mp4',None,['deep-filter/deep-filter-0.5.6-aarch64-apple-darwin'],None),
+ ('Ses & müzik','muzik-uret','muzik/muzik-uret','ACE-Step ile sözsüz müzik üretir.','muzik/muzik-uret "sıcak caz, piyano" muzik.wav --sure 30',None,['ace-step-1.5/checkpoints'],None),
+ ('Ses & müzik','jingle.sh','muzik/jingle.sh','Surge XT ile jingle üretir.','muzik/jingle.sh cikti.wav --tempo 110 --ton C --sure 5 --karakter sicak','muzik/KURULUM.md',['muzik/.venv'],None),
+ ('Ses & müzik','ses-uret.sh','seslendirme/ses-uret.sh','Yerel seslendirme üretir.','seslendirme/ses-uret.sh voxcpm metin.txt cikti.wav --dil tr','seslendirme/KURULUM.md',['seslendirme/voxcpm-venv','seslendirme/.cache/huggingface'],None),
+ ('Ses & müzik','edge-tts','edge-tts','Çevrimiçi TTS seslendirme yapar.','edge-tts --text "Merhaba" --write-media ses.mp3',None,[],None),
+ ('Ses & müzik','soundcraft-cli','soundcraft-cli','SoundCraft ses araçlarını çağırır.','soundcraft-cli ses.wav',None,['SoundCraft.app'],None),
+ ('Görsel & kapak','mflux-generate-z-image','mflux-generate-z-image','Z-Image ile yerel görsel üretir.','mflux-generate-z-image --prompt "Sinema afişi" --output kapak.png',None,[],None),
+ ('Görsel & kapak','mflux-generate-z-image-turbo','mflux-generate-z-image-turbo','Hızlı Z-Image görseli üretir.','mflux-generate-z-image-turbo --prompt "Ürün kapağı" --output kapak.png',None,[],None),
+ ('Görsel & kapak','realesrgan','realesrgan/realesrgan-ncnn-vulkan','Görseli büyütür.','realesrgan-ncnn-vulkan -i girdi.png -o cikti.png','realesrgan/README_macos.md',['realesrgan/models'],None),
+ ('Görsel & kapak','photocraft-cli','photocraft-cli','PhotoCraft görsel araçlarını çağırır.','photocraft-cli kapak.png',None,['PhotoCraft.app'],None),
+ ('Görsel & kapak','studyo.sh','urun-studyo/studyo.sh','Ürün ve mekân fotoğrafı hazırlar.','urun-studyo/studyo.sh urun.png ilan.png --tur urun','urun-studyo/KURULUM.md',['urun-studyo/venv','urun-studyo/models'],None),
+ ('3D & Blender','blender-ac','blender/canli/bin/blender-ac','Blender’ı canlı köprüyle açar.','blender-ac','blender/canli/KULLANIM.md',['Blender.app'],None),
+ ('3D & Blender','blender-calistir','blender/canli/bin/blender-calistir','Betiği açık Blender penceresinde çalıştırır.','blender/canli/bin/blender-calistir betik.py','blender/canli/KULLANIM.md',['Blender.app'],None),
+ ('3D & Blender','blender-render','blender/canli/bin/blender-render','Onay sonrası bekleyen renderı başlatır.','blender/canli/bin/blender-render','blender/canli/KULLANIM.md',['Blender.app'],None),
+ ('3D & Blender','sinema.sh','blender/sinema.sh','Blender ile 4K sinema planı hazırlar.','blender/sinema.sh urun.glb cikti.mov --mod model --canli','blender/KURULUM.md',['Blender.app'],None),
+ ('3D & Blender','urun3d.sh','3d-model/urun3d.sh','Ürün fotoğrafı veya modelinden 3D hazırlar.','3d-model/urun3d.sh model.glb urun --canli','3d-model/KURULUM.md',['Blender.app','3d-model/.venv'],None),
+ ('3D & Blender','urun-donus.sh','blender/urun-donus.sh','Ürün görselinden canlı dönüş videosu hazırlar.','blender/urun-donus.sh girdi.png cikti.mov --canli','blender/KURULUM.md',['Blender.app'],None),
+ ('3D & Blender','yorunge-video.sh','blender/yorunge-video.sh','Canlı yörünge videosu hazırlar.','blender/yorunge-video.sh cikti.mp4 --canli','blender/canli/KULLANIM.md',['Blender.app'],None),
+ ('3D & Blender','tur.sh','3d-tur/tur.sh','Videodan 3D tur üretir.','3d-tur/tur.sh cekim.mp4 turum','3d-tur/KURULUM.md',[],None),
+ ('3D & Blender','derinlik','derinlik/parallax.py','Depth Anything ile parallax üretir.','derinlik/venv/bin/python derinlik/parallax.py girdi.png cikti.mp4','derinlik/KURULUM.md',['derinlik/venv','derinlik/.hf-cache'],None),
+ ('Takip & sabitleme','RIFE','rife/rife-ncnn-vulkan-20221029-macos/rife-ncnn-vulkan','Kare ara-doldurma / ağır çekim yapar.','rife/rife-ncnn-vulkan-20221029-macos/rife-ncnn-vulkan -i kareler -o ara-kareler -m rife/rife-ncnn-vulkan-20221029-macos/rife-v4.6',None,['rife/rife-ncnn-vulkan-20221029-macos/rife-v4.6'],None),
+ ('Takip & sabitleme','Gyroflow','/Applications/Gyroflow.app','Gyroflow ile jiroskop verili sabitleme yapar.','open -a Gyroflow','takip/KURULUM.md',[],None),
+ ('Takip & sabitleme','sabitle.sh','takip/sabitle.sh','FFmpeg ile sarsıntıyı azaltır.','takip/sabitle.sh girdi.mov cikti.mov','takip/KURULUM.md',['ffmpeg'],None),
+ ('Takip & sabitleme','takip.py','takip/takip.py','Noktaları BootsTAPIR ile izler.','takip/venv/bin/python takip/takip.py video.mp4 --nokta 0,1920,1080 --cikti sonuc','takip/KURULUM.md',['takip/tapnet/bootstapir_checkpoint_v2.pt'],None),
+ ('Teslim kontrolü','cekim-kontrol','cekim-kontrol','Çekimlerin teknik durumunu tarar.','cekim-kontrol /yol/cekimler',None,['ffprobe'],None),
+ ('Teslim kontrolü','kanca-denetle','kanca-denetle','Ekran yazısı kancasını denetler.','kanca-denetle "İlk satır | İkinci satır"',None,[],None),
+ ('Yardımcı ekip','codex-run','codex-run','Codex ile görev yürütür.','codex-run hizli "Bu kurguyu özetle"',None,[],None),
+ ('Yardımcı ekip','codex-img','codex-img','Codex ile görsel üretir.','codex-img kapak.png "Minimal kapak"',None,[],None),
+ ('Yardımcı ekip','gemini-run','gemini-run','Gemini ile görev yürütür.','gemini-run hizli "Bu planı incele"',None,[],None),
+ ('Yardımcı ekip','yerel-run','yerel-run','Ollama üzerinden yerel yardımcı çağırır.','yerel-run hizli "Metni özetle"',None,['ollama'],None),
+]
+
+def location(name):
+    return ROOT / name if '/' in name else Path(shutil.which(name) or BIN / name)
+
+def dependency(name):
+    if name.endswith('.app'):
+        p = Path('/Applications') / name
+    else:
+        p = ROOT / name if (ROOT / name).exists() else location(name)
+    try:
+        if not p.exists(): return {'ad':name,'var':False,'boyut':None}
+        if p.is_file(): size=p.stat().st_size
+        else: size=sum(x.stat().st_size for x in p.rglob('*') if x.is_file()) if 'checkpoint' in name or 'modeller' in name else None
+        return {'ad':name,'var':True,'boyut':size}
+    except PermissionError:
+        return {'ad':name,'var':None,'boyut':None,'not':'sandbox nedeniyle denetlenemedi'}
+
+def check(row):
+    group,name,loc,desc,example,doc,deps,flag=row
+    p=location(loc)
+    result={'grup':group,'arac':name,'yol':str(p),'durum':'hazır','notlar':[],'bagimliliklar':[],'calisma_testi':'denetlenemedi (üretim başlatmamak için)'}
+    try:
+        if not p.exists(): result['durum']='eksik parça';result['notlar'].append('komut/ikili yok')
+        elif not os.access(p,os.X_OK) and p.suffix!='.py': result['durum']='bozuk';result['notlar'].append('çalıştırma izni yok')
+    except PermissionError:
+        result['durum']='eksik parça';result['notlar'].append('sandbox nedeniyle denetlenemedi')
+    for dep in deps:
+        d=dependency(dep);result['bagimliliklar'].append(d)
+        if d['var'] is False:
+            result['durum']='eksik parça';result['notlar'].append(dep+' yok')
+        elif d['var'] is None: result['notlar'].append(dep+': sandbox nedeniyle denetlenemedi')
+    if flag and p.exists() and os.access(p,os.X_OK):
+        try:
+            proc=subprocess.run([str(p),flag],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=10)
+            result['calisma_testi']='başarılı' if proc.returncode==0 else 'hata'
+            if proc.returncode: result['durum']='bozuk';result['notlar'].append((proc.stderr or proc.stdout).strip()[:100] or f'çıkış {proc.returncode}')
+        except subprocess.TimeoutExpired: result['durum']='bozuk';result['calisma_testi']='zaman aşımı';result['notlar'].append('10 saniye zaman aşımı')
+        except PermissionError: result['notlar'].append('sandbox nedeniyle denetlenemedi')
+    return result
+
+FLOWS = [
+ ('Konuşan kişi Reels', ['ffprobe girdi.mp4; cekim-kontrol cekimler/', 'ses/ses-temizle girdi.mp4; auto-editor girdi.mp4', 'filmcraft-ac; filmcraft-cli ile kesim', 'whisper-cli -m model.bin -f ses.wav; kanca-denetle "İlk satır | İkinci satır"', 'Kullanıcı onayıyla 2160×3840 export; teslim/teslim-ses girdi.mp4 -o teslim.mp4; ffprobe teslim.mp4 ve tam tarama']),
+ ('Uzun kayıttan shorts', ['scenedetect -i girdi.mp4 detect-content list-scenes; auto-editor girdi.mp4', 'filmcraft-ac; filmcraft-cli ile seçilen anları düzenle', 'whisper-cli, kanca-denetle, teslim/teslim-ses ve ffprobe adımlarını her kısa video için uygula']),
+ ('Ürün tanıtımı / Blender', ['3d-model/urun3d.sh model.glb urun --canli veya urun-studyo/studyo.sh urun.png ilan.png --tur urun', 'blender/canli/bin/blender-ac; blender/sinema.sh urun.glb cikti.mov --mod model --canli', 'Onaydan sonra blender/canli/bin/blender-render; filmcraft-cli ile birleştir', 'teslim/teslim-ses girdi.mov -o teslim.mov; ffprobe ve tam tarama']),
+ ('Kapak', ['mflux-generate-z-image-turbo ile kapak.png üret; realesrgan-ncnn-vulkan -i kapak.png -o buyuk.png', 'Son boyutta yazı okunurluğunu denetle']),
+ ('Müzik', ['muzik/muzik-uret "sıcak caz, piyano" muzik.wav --sure 30 veya muzik/jingle.sh cikti.wav --tempo 110 --ton C --sure 5 --karakter sicak', 'Konuşmayla dengele; teslim/teslim-ses girdi.mp4 -o teslim.mp4']),
+ ('Teslim', ['Kullanıcı onayıyla 4K export/render: dikey 2160×3840, yatay 3840×2160', 'teslim/teslim-ses girdi.mp4 -o teslim.mp4', 'ffprobe teslim.mp4; cekim-kontrol teslimler/; tüm dosyalarda tam tarama']),
+]
+
+def main(args):
+    if not args or args==['yardim']:
+        print('Kurgu merkezi — kurgu yardim <araç> | kurgu akis | kurgu durum [--json]')
+        for rule in ('4K çıktı: dikey 2160×3840, yatay 3840×2160', 'Export/render yalnız onayla', 'Blender her adım ekranda', 'Teslimden önce teslim-ses + tam tarama'):
+            print('Altın kural: '+rule)
+        group = None
+        color = sys.stdout.isatty()
+        width = max(len(x[1]) for x in TOOLS) + 2
+        for row in TOOLS:
+            if row[0] != group:
+                if group is not None: print()
+                group = row[0]
+                print(('\033[1;36m' + group + '\033[0m') if color else group)
+            print(f'  {row[1]:<{width}} {row[3]} Örnek: {row[4]}')
+        return 0
+    if args==['akis']:
+        for title, steps in FLOWS:
+            print(title)
+            for i, step in enumerate(steps, 1): print(f'  {i}. {step}')
+            print()
+        return 0
+    if args[0]=='yardim' and len(args)==2:
+        row=next((x for x in TOOLS if x[1].casefold()==args[1].casefold()),None)
+        if not row: print('Bilinmeyen araç: '+args[1],file=sys.stderr);return 2
+        if row[5]: print((ROOT/row[5]).read_text());return 0
+        print(f'{row[1]} — {row[3]}\nÖrnek: {row[4]}\nBelge yok; --help için komutu doğrudan çağırın.')
+        return 0
+    if args[0]=='durum' and (len(args)==1 or args==['durum','--json']):
+        items=[check(x) for x in TOOLS]
+        items.append({'grup':'Görsel & kapak','arac':'Z-Image model önbelleği','yol':str(ZIMAGE),'durum':'hazır' if ZIMAGE.exists() else 'eksik parça','notlar':[] if ZIMAGE.exists() else ['model önbelleği yok'],'bagimliliklar':[],'calisma_testi':'dosya denetimi'})
+        counts={k:sum(x['durum']==k for x in items) for k in ('hazır','eksik parça','bozuk')}
+        if args[-1]=='--json': print(json.dumps({'araclar':items,'ozet':counts},ensure_ascii=False,indent=2))
+        else:
+            print('Durum | Araç | Açıklama')
+            for x in items:
+                icon={'hazır':'✅','eksik parça':'⚠️','bozuk':'❌'}[x['durum']]
+                sizes=', '.join(d['ad']+' '+str(round(d['boyut']/1048576,1))+' MiB' for d in x['bagimliliklar'] if d['boyut'] is not None)
+                note=', '.join(x['notlar']) or 'dosya/izin mevcut; çalışma testi: '+x['calisma_testi']
+                if sizes: note += '; '+sizes
+                print(f"{icon} {x['durum']:<12} | {x['arac']:<29} | {note}")
+            print(f"Özet: {counts['hazır']} hazır, {counts['eksik parça']} eksik parça, {counts['bozuk']} bozuk")
+        return 0
+    print('Kullanım: kurgu [yardim [araç]|akis|durum [--json]]',file=sys.stderr);return 2
+
+if __name__=='__main__': sys.exit(main(sys.argv[1:]))

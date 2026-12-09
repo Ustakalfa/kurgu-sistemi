@@ -1,0 +1,36 @@
+#!/usr/bin/env zsh
+set -euo pipefail
+kok="$HOME/.local/share/kurgu-araclar"
+mkdir -p "$kok"
+# 16 GB bellek: her işi tamamlayıp sıradakine geç.
+for model in qwen3.5:9b gemma4:e4b bge-m3 qwen3-embedding:0.6b; do
+ ollama list | grep -Fq "$model" || ollama pull "$model"
+done
+if [[ ! -x "$kok/venv/bin/python" ]]; then uv venv --python 3.12 "$kok/venv"; fi
+uv pip install --python "$kok/venv/bin/python" opencv-python colour-science numpy librosa soundfile mido pretty_midi 'git+https://github.com/facebookresearch/sam2.git'
+if [[ ! -x "$kok/magenta-venv/bin/python" ]]; then uv venv --python 3.12 "$kok/magenta-venv"; fi
+uv pip install --python "$kok/magenta-venv/bin/python" 'magenta-rt[mlx]'
+mkdir -p "$kok/sam2-modeller"
+sam="$kok/sam2-modeller/sam2.1_hiera_small.pt"
+[[ -s "$sam" ]] || curl -fL --retry 3 -o "$sam" 'https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt'
+shasum -a 256 "$sam"
+print -u2 "Uyarı: SAM2 SHA-256 çıktısı yukarıdadır; doğrulanmış sağlayıcı özeti bulunmadığı için otomatik doğrulanmadı."
+if [[ ! -d "$kok/ace-step-1.5" ]]; then
+ print -u2 'ACE-Step 1.5 kaynak dizinini resmi upstream kaynaktan bu konuma yerleştirin:'
+ print -u2 "$kok/ace-step-1.5"
+else
+ (cd "$kok/ace-step-1.5" && uv sync && uv run acestep-download --dir "$kok/ace-step-1.5/checkpoints" && uv run acestep-download --dir "$kok/ace-step-1.5/checkpoints" --model acestep-5Hz-lm-0.6B --skip-main)
+fi
+for ad in realesrgan rife; do
+ mkdir -p "$kok/$ad"
+ if [[ ! -e "$kok/$ad/.indirildi" ]]; then
+  if [[ $ad == realesrgan ]]; then depo=xinntao/Real-ESRGAN; surum=v0.2.5.0; else depo=nihui/rife-ncnn-vulkan; surum=''; fi
+  (cd "$kok/$ad" && gh release download ${=surum} -R "$depo" -p '*macos*' --skip-existing && for zip in *.zip(N); do unzip -n -q "$zip"; done)
+  for dosya in "$kok/$ad"/*.zip(N); do shasum -a 256 "$dosya"; print -u2 "Uyarı: $ad SHA-256 çıktısı doğrulanmış sağlayıcı özetiyle karşılaştırılmadı."; done
+  touch "$kok/$ad/.indirildi"
+ fi
+done
+[[ -d "$kok/vsco2-ce" ]] || print 'VSCO2 CE: resmi kaynaktan elle edinin: https://github.com/sgossner/VSCO-2-CE'
+[[ -d "$kok/lucide" ]] || { mkdir -p "$kok/lucide"; (cd "$kok/lucide" && gh release download -R lucide-icons/lucide -p 'lucide-icons-*.zip' --skip-existing); }
+[[ -d "$HOME/Models/z-image-loras" ]] || mkdir -p "$HOME/Models/z-image-loras"
+print 'mflux Z-Image q8: model ilk çalıştırmada indirilebilir; mflux yardımındaki güncel model adını doğrulayın.'
