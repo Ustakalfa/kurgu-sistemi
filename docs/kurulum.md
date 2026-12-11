@@ -98,6 +98,9 @@ codex login
 
 `codex login` depodaki betikte çağrılmıyor; güncel CLI'da giriş davranışını `codex --help` ile doğrulayın.
 
+Örnek ayarlar için `config/codex-config.ornek.toml` dosyasını inceleyin; kişisel `marketplaces` yollarını örneğe kopyalamayın, Codex uygulaması bunları oluşturur.
+`gpt-6.2-sol` ChatGPT hesabıyla CLI'da çalışmaz; `codex-run` zincirleri modeli `-m` ile seçer.
+
 ### 6. Antigravity agy
 
 Antigravity uygulamasını Google'ın resmî sayfasından kurun. Uygulama içinden Antigravity CLI'yı etkinleştirin; uygulamanın kurduğu CLI dizinindeki `agy` Mach-O ikilisini `$HOME/.local/bin/agy` yoluna yerleştirin veya sembolik bağlayın. `gemini-run` yalnız bu sabit yolu kullanır; uygulama paketinin sürüme göre değişebilen iç yolunu betiklere yazmayın.

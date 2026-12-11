@@ -1,5 +1,63 @@
+# gpt-6.2-sol ChatGPT hesabıyla CLI'da çalışmaz, codex-run zincirleri -m ile seçer
 model = "gpt-6-sol"
 model_reasoning_effort = "low"
+service_tier = "default"
+
+# Codex Computer Use uygulaması kuruluysa notify örneği:
+# TOML $HOME genişletmez; <EV> yerine kendi ev klasörünün tam yolunu yaz.
+# notify = ["<EV>/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
+
+[desktop]
+followUpQueueMode = "steer"
+conversationDetailMode = "STEPS_PROSE"
+
+# Bu marketplace'leri Codex uygulaması kendisi oluşturur; kişisel yerel yolları config'e koymayın.
+[marketplaces.openai-bundled]
+# source_type ve source, Codex uygulaması tarafından oluşturulur.
+
+[marketplaces.openai-primary-runtime]
+# source_type ve source, Codex uygulaması tarafından oluşturulur.
+
+# Composio marketplace'i isteğe bağlı, kendi hesabınla.
+# [marketplaces.composio]
+# source_type ve source, Codex uygulaması tarafından oluşturulur.
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
+[plugins."plan@openai-bundled"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+# Composio eklentisi isteğe bağlı, kendi hesabınla.
+# [plugins."composio@composio"]
+# enabled = true
 
 [sandbox_workspace_write]
 network_access = true
