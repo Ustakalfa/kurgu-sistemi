@@ -28,6 +28,10 @@ rapor() {
  yaz 'KURULUM RAPORU'
  for x in "${basarili[@]}"; do yaz "✓ $x"; done
  for x in "${hatalar[@]}"; do yaz "✗ $x"; done
+ yaz 'TEMİZLİK'
+ if [[ -f $log ]]; then
+  while IFS= read -r satir; do yaz "$satir"; done < <(grep -E '^(TEMİZLİK ÖZETİ:|ELLE BAKILMALI:|UYARI: sahip makinesi:)' "$log" | tail -10)
+ fi
  yaz 'İNSAN ADIMLARI'
  for x in "${insanlar[@]}"; do yaz "- $x"; done
  yaz "Log: $log"

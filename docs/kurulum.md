@@ -246,6 +246,7 @@ Kurulum bağlantı kurduğu için hedef sembolik bağları elle kaldırmak geri 
 
 
 Model ayarları `~/.config/kurgu-sistemi/modeller.env` dosyasındadır; örnek `config/modeller.ornek.env`.
+Depo sahibi kendi makinesinde `~/.config/kurgu-sistemi/sahip` dosyasını oluşturur; müşteri bu dosyayı oluşturmaz. Bu dosya varsa temizlik atlanır ve mevcut `modeller.env` korunur.
 
 ## Birden fazla Mac
 

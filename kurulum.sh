@@ -2,16 +2,16 @@
 set -u
 setopt pipe_fail null_glob
 repo=${0:A:h}
-kuru=0; evet=0; bag=0; skills=0; bin=0; mcp=0; remotion=0; araclar=0; claude_md=0; claude_md_kaldir=0; hooks=0; guncelle_kancasi=0; guncelle_kancasi_kaldir=0; uv_araclar=0; modeller=0; kisisel_skills=0
-kullanim() { print 'Kullanım: ./kurulum.sh [--kuru] [--evet] [--bagimliliklar] [--uv-araclar] [--modeller] [--skills] [--kisisel-skills] [--bin] [--mcp] [--remotion] [--araclar] [--claude-md] [--claude-md-kaldir] [--hooks] [--guncelle-kancasi] [--guncelle-kancasi-kaldir] [--hepsi]'; }
+kuru=0; evet=0; bag=0; skills=0; bin=0; mcp=0; remotion=0; araclar=0; claude_md=0; claude_md_kaldir=0; hooks=0; guncelle_kancasi=0; guncelle_kancasi_kaldir=0; uv_araclar=0; modeller=0; kisisel_skills=0; temizle=0
+kullanim() { print 'Kullanım: ./kurulum.sh [--kuru] [--evet] [--bagimliliklar] [--uv-araclar] [--modeller] [--skills] [--kisisel-skills] [--bin] [--mcp] [--remotion] [--araclar] [--claude-md] [--claude-md-kaldir] [--hooks] [--guncelle-kancasi] [--guncelle-kancasi-kaldir] [--temizle] [--hepsi]'; }
 for arg in "$@"; do
  case $arg in
- --kuru) kuru=1;; --evet) evet=1;; --bagimliliklar) bag=1;; --uv-araclar) uv_araclar=1;; --modeller) modeller=1;; --skills) skills=1;; --kisisel-skills) kisisel_skills=1; skills=1;; --bin) bin=1;; --mcp) mcp=1;; --remotion) remotion=1;; --araclar) araclar=1;; --claude-md) claude_md=1;; --claude-md-kaldir) claude_md_kaldir=1;; --hooks) hooks=1;; --guncelle-kancasi) guncelle_kancasi=1;; --guncelle-kancasi-kaldir) guncelle_kancasi_kaldir=1;; --hepsi) bag=1; skills=1; bin=1; mcp=1; remotion=1; araclar=1; claude_md=1; hooks=1; guncelle_kancasi=1;; *) kullanim; exit 2;; esac
+ --kuru) kuru=1;; --temizle) temizle=1;; --evet) evet=1;; --bagimliliklar) bag=1;; --uv-araclar) uv_araclar=1;; --modeller) modeller=1;; --skills) skills=1;; --kisisel-skills) kisisel_skills=1; skills=1;; --bin) bin=1;; --mcp) mcp=1;; --remotion) remotion=1;; --araclar) araclar=1;; --claude-md) claude_md=1;; --claude-md-kaldir) claude_md_kaldir=1;; --hooks) hooks=1;; --guncelle-kancasi) guncelle_kancasi=1;; --guncelle-kancasi-kaldir) guncelle_kancasi_kaldir=1;; --hepsi) temizle=1; bag=1; skills=1; bin=1; mcp=1; remotion=1; araclar=1; claude_md=1; hooks=1; guncelle_kancasi=1;; *) kullanim; exit 2;; esac
 done
 if (( claude_md && claude_md_kaldir )); then print -u2 "--claude-md ile --claude-md-kaldir birlikte kullanılamaz."; exit 2; fi
 if (( guncelle_kancasi && guncelle_kancasi_kaldir )); then print -u2 "Güncelleme kancası ekleme ve kaldırma birlikte kullanılamaz."; exit 2; fi
-if (( ! (bag+skills+bin+mcp+remotion+araclar+claude_md+claude_md_kaldir+hooks+guncelle_kancasi+guncelle_kancasi_kaldir+uv_araclar+modeller) )); then
- if (( kuru )); then bag=1; skills=1; bin=1; mcp=1; remotion=1; araclar=1; claude_md=1; hooks=1; guncelle_kancasi=1; else kullanim; exit 2; fi
+if (( ! (bag+skills+bin+mcp+remotion+araclar+claude_md+claude_md_kaldir+hooks+guncelle_kancasi+guncelle_kancasi_kaldir+uv_araclar+modeller+temizle) )); then
+ if (( kuru )); then temizle=1; bag=1; skills=1; bin=1; mcp=1; remotion=1; araclar=1; claude_md=1; hooks=1; guncelle_kancasi=1; else kullanim; exit 2; fi
 fi
 if [[ $(uname -s) != Darwin ]]; then
  print -u2 'Bu kurulum yalnız macOS içindir. Linux desteklenmiyor; docs/kurulum.md içindeki elle adımlara bakın.'; exit 1
@@ -29,26 +29,16 @@ if (( ! kuru && ! evet && (skills || bin || mcp || araclar || claude_md || claud
  [[ $yanit == e || $yanit == E ]] || { print 'Kurulum iptal edildi.'; exit 1; }
 fi
 model_ayar="$HOME/.config/kurgu-sistemi/modeller.env"
-if [[ ! -e $model_ayar ]]; then
+sahip_dosyasi="$HOME/.config/kurgu-sistemi/sahip"
+if [[ -f $sahip_dosyasi ]] && (( temizle )); then
+ print 'UYARI: sahip makinesi: temizlik atlandı'
+fi
+if (( temizle )); then
+ python3 "$repo/araclar/temiz-kurulum.py" clean $([[ $kuru == 1 ]] && print -- --dry) || exit 1
+fi
+if [[ ! -f $sahip_dosyasi ]] && { [[ ! -f $model_ayar ]] || ! cmp -s -- "$repo/config/modeller.ornek.env" "$model_ayar"; }; then
  print "Model ayarı: $repo/config/modeller.ornek.env → $model_ayar"
  if (( ! kuru )); then mkdir -p -- "${model_ayar:h}"; cp -- "$repo/config/modeller.ornek.env" "$model_ayar"; fi
-fi
-# Kullanıcının model tercihlerini koruyarak yalnız yeni anahtarları ekle.
-if [[ -f $model_ayar ]]; then
- if (( kuru )); then print "Model ayarı eksik anahtarlar denetlenir: $model_ayar"
- else
-  python3 - "$repo/config/modeller.ornek.env" "$model_ayar" <<'PYMODELS'
-from pathlib import Path
-import re, sys
-source, target = map(Path, sys.argv[1:])
-text = target.read_text()
-known = set(re.findall(r'^([A-Za-z_][A-Za-z_0-9]*)=', text, re.M))
-missing = [line for line in source.read_text().splitlines() if re.match(r'^[A-Za-z_][A-Za-z_0-9]*=', line) and line.split('=',1)[0] not in known]
-if missing:
-    with target.open('a') as out:
-        out.write('\n# Yeni kurgu sistemi ayarları\n' + '\n'.join(missing) + '\n')
-PYMODELS
- fi
 fi
 # Yalnız bu depoya işaret eden kırık bağları kaldır.
 if (( skills || bin )); then
@@ -63,16 +53,17 @@ if (( skills || bin )); then
   done
  done
 fi
+yedek_kok="$HOME/.cache/kurgu-sistemi/yedek"
 yedek_tarihi=$(date '+%Y%m%d-%H%M%S')
 run() { print -r -- "Komut: ${(q)@}"; (( kuru )) || "$@"; }
 bagla() {
- local kaynak hedef yedek_kok ad yedek eski_hedef yedek_dizin
- kaynak=$1; hedef=$2; yedek_kok=$3; ad=${hedef:t}
+ local kaynak hedef eski_yedek_kok ad yedek eski_hedef yedek_dizin
+ kaynak=$1; hedef=$2; eski_yedek_kok=$3; ad=${hedef:t}
  [[ -e $kaynak ]] || { print -u2 "Kaynak yok: $kaynak"; return 1; }
  if [[ -L $hedef && ${hedef:A} == ${kaynak:A} ]]; then print "Zaten bağlı: $hedef"; return 0; fi
  if [[ -L $hedef ]]; then
   eski_hedef=$(readlink "$hedef")
-  yedek_dizin="$yedek_kok/$yedek_tarihi"
+  yedek_dizin="$yedek_kok/$yedek_tarihi/${${hedef:h}#$HOME/}"
   print "Bağ yedeği: $hedef kaldırılacak; $ad -> $eski_hedef → $yedek_dizin/baglar.txt"
   if (( ! kuru )); then
    mkdir -p -- "$yedek_dizin"
@@ -80,7 +71,7 @@ bagla() {
    rm -- "$hedef"
   fi
  elif [[ -e $hedef ]]; then
-  yedek_dizin="$yedek_kok/$yedek_tarihi"
+  yedek_dizin="$yedek_kok/$yedek_tarihi/${${hedef:h}#$HOME/}"
   yedek="$yedek_dizin/$ad"
   while [[ -e $yedek || -L $yedek ]]; do yedek+="-1"; done
   print "Yedek: $hedef → $yedek"
@@ -121,9 +112,9 @@ PYCLAUDE
   else
    mkdir -p -- "${hedef:h}"
    if [[ -f $hedef ]]; then
-    local yedek="$hedef.yedek-$yedek_tarihi"
+    local yedek="$yedek_kok/$yedek_tarihi/${hedef#$HOME/}"
     while [[ -e $yedek ]]; do yedek+="-1"; done
-    cp -- "$hedef" "$yedek" || return 1
+    mkdir -p -- "${yedek:h}"; cp -- "$hedef" "$yedek" || return 1
     print "Yedek: $yedek"
    fi
    cp -- "$yeni" "$hedef" || return 1
@@ -149,9 +140,9 @@ guncelle_kancasi_duzenle() {
  else
   mkdir -p -- "${hedef:h}" || return 1
   if [[ -f $hedef ]]; then
-   yedek="$hedef.yedek-$yedek_tarihi"
+   yedek="$yedek_kok/$yedek_tarihi/${hedef#$HOME/}"
    while [[ -e $yedek ]]; do yedek+="-1"; done
-   cp -- "$hedef" "$yedek" || return 1
+   mkdir -p -- "${yedek:h}"; cp -- "$hedef" "$yedek" || return 1
    print "Yedek: $yedek"
   fi
   cp -- "$yeni" "$hedef" || return 1
@@ -240,10 +231,9 @@ if (( mcp )); then
  mcp_ekle() {
   local ad="$1"; shift
   if (( ! kuru )) && claude mcp get "$ad" >/dev/null 2>&1; then
-   print "MCP zaten kayıtlı: $ad"
-  else
-   run claude mcp add --scope user "$ad" -- "$@"
+   run claude mcp remove --scope user "$ad" || return 1
   fi
+  run claude mcp add --scope user "$ad" -- "$@"
  }
  [[ -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft "$HOME/.local/bin/filmcraft-kopru" mcp --bridge 127.0.0.1:9876; }
  [[ -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft-headless "$HOME/.local/bin/filmcraft-cli" mcp; }
@@ -267,10 +257,10 @@ if (( araclar )); then
   hedef="$hedef_kok/$goreli"
   if [[ -f $hedef ]] && cmp -s -- "$kaynak" "$hedef"; then continue; fi
   if [[ -e $hedef || -L $hedef ]]; then
-   yedek="$hedef.yedek-$yedek_tarihi"
+   yedek="$yedek_kok/$yedek_tarihi/${hedef#$HOME/}"
    while [[ -e $yedek || -L $yedek ]]; do yedek+="-1"; done
    print "Yedek: $hedef → $yedek"
-   if (( ! kuru )); then mkdir -p -- "${hedef:h}"; cp -p -- "$hedef" "$yedek" || exit 1; fi
+   if (( ! kuru )); then mkdir -p -- "${hedef:h}"; mkdir -p -- "${yedek:h}"; cp -p -- "$hedef" "$yedek" || exit 1; fi
   fi
   print "Kopyala: $kaynak → $hedef"
   if (( ! kuru )); then mkdir -p -- "${hedef:h}"; cp -p -- "$kaynak" "$hedef" || exit 1; fi
@@ -281,10 +271,10 @@ if (( araclar )); then
   icerik=$(printf '#!/bin/sh\nexec "$HOME/.local/share/kurgu-araclar/%s" "$@"\n' "$yol")
   if [[ -f $hedef && ! -L $hedef ]] && [[ "$(cat "$hedef")" == "${icerik%$'\n'}" ]]; then continue; fi
   if [[ -e $hedef || -L $hedef ]]; then
-   yedek="$hedef.yedek-$yedek_tarihi"
+   yedek="$yedek_kok/$yedek_tarihi/${hedef#$HOME/}"
    while [[ -e $yedek || -L $yedek ]]; do yedek+="-1"; done
    print "Yedek: $hedef → $yedek"
-   if (( ! kuru )); then cp -p -- "$hedef" "$yedek" || exit 1; fi
+   if (( ! kuru )); then mkdir -p -- "${yedek:h}"; cp -p -- "$hedef" "$yedek" || exit 1; fi
   fi
   print "Sarmalayıcı: $hedef → $yol"
   if (( ! kuru )); then mkdir -p -- "${hedef:h}"; print -r -- "$icerik" > "$hedef"; chmod +x "$hedef"; fi
@@ -318,3 +308,5 @@ print -r -- '- Gemini: ağ ve kota kullanan kısa doğrulamayı elle `gemini-run
 print -r -- '- Sony LUT: resmî LUT dosyasını edinip FilmCraft içinde tanıtın.'
 print -r -- '- Montserrat: Remotion yüklemesini doğrulayın; gerekirse yazı tipini kurun.'
 [[ -n "$(find "$repo/remotion/public/sfx" -type f -name '*.wav' -print -quit 2>/dev/null)" ]] || print -r -- '- SFX WAV: lisanslı ses dosyalarını remotion/public/sfx içine ekleyin.'
+
+if (( ! kuru )); then python3 "$repo/araclar/temiz-kurulum.py" manifest || exit 1; fi

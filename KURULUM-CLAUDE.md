@@ -15,7 +15,7 @@ Kullanıcının kurulum/güncelleme isteği `~/.claude`, `~/.local/bin` ve `~/.c
 
 Bitince Claude Code'u yeniden başlatmayı söyle: skill ve MCP kayıtları yeni oturumda yüklenir. Depo dışında “şu klasördeki videoyu kurgula” kabul testini öner.
 
-`vendor/` içeriğini ve kullanıcının `modeller.env` değerlerini değiştirme. `curl|bash` kullanma. API anahtarı isteyen araç kurma.
+`vendor/` içeriğini değiştirme. `modeller.env` dosyasını depodaki güncel örnekle değiştir; eski halini yedeğe al. `curl|bash` kullanma. API anahtarı isteyen araç kurma.
 
 ## Kurulumdan sonra
 
