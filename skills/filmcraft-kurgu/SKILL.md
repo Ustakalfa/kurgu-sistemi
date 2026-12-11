@@ -84,7 +84,7 @@ Hat sırası: VectorCraft SVG/PNG → EffectCraft alfa ProRes 4444 → FilmCraft
 | EffectCraft 9877 | `craft-ac effect [dosya]` | `effectcraft-cli mcp --bridge 9877` |
 | SoundCraft 7801 | `craft-ac sound [dosya]` | `soundcraft-cli mcp --connect 7801` |
 | PhotoCraft 7878 | `craft-ac photo [dosya]` | `photocraft-cli mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"` |
-| VectorCraft 7979 | `craft-ac vector [dosya]` | `vectorcraft-cli mcp --connect 127.0.0.1:7979` |
+| VectorCraft 7979 | `craft-ac vector [dosya]` | `vectorcraft-cli mcp` |
 
 Türkçe altyazı: `sablonlar/craft-tarifler/altyazi/whisper-srt.sh` ile SRT üret, sonra FilmCraft `captions.import` uygula. Bu derlemede `transcript.generate` yok. Rengi ortalamayla değil aynı karedeki bölge/piksel farkıyla ölç; düzeltilmiş orta alanda RGB mutlak fark 7,9/3,0/10,5 ve hedef <6 hâlâ karşılanmadı. Ses için `ses/temizle.sh` kullan; ölçülen gürültü tabanı −40,3 → −60,4 dB. FilmCraft maske takibi güvenilmez (yaklaşık 1670 px hata); EffectCraft nokta takibi de 58–63 px saptı. EffectCraft 4K25 6 sn ProRes 4444 render yaklaşık 107 sn sürer; zamanı planla.
 

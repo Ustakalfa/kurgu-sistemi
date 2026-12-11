@@ -3,7 +3,7 @@
 # Portlar: film 9876 (anahtarlı) · effect 9877 · sound 7801 · photo 7878 (anahtarlı) · vector 7979
 # Bağlanma: filmcraft-kopru mcp --bridge 127.0.0.1:9876 · effectcraft-cli mcp --bridge 9877
 #           soundcraft-cli mcp --connect 7801 · photocraft-cli mcp --bridge 127.0.0.1:7878 --control-token-file ~/.config/photocraft/control-token
-#           vectorcraft-cli mcp --connect 127.0.0.1:7979
+#           vectorcraft-cli mcp
 uyg="${1:-}"; shift 2>/dev/null
 dosyalar=(); for f in "$@"; do dosyalar+=("${f:A}"); done
 case "$uyg" in

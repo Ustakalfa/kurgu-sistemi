@@ -259,7 +259,7 @@ if (( mcp )); then
  [[ -n $claude_komut && -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft-headless "$HOME/.local/bin/effectcraft-cli" mcp --autosave; }
  [[ -n $claude_komut && -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft "$HOME/.local/bin/soundcraft-cli" mcp --connect 7801; }
  [[ -n $claude_komut && -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft-headless "$HOME/.local/bin/soundcraft-cli" mcp; }
- [[ -n $claude_komut && -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft "$HOME/.local/bin/vectorcraft-cli" mcp --connect 127.0.0.1:7979; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft "$HOME/.local/bin/vectorcraft-cli" mcp; }
  [[ -n $claude_komut && -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft-headless "$HOME/.local/bin/vectorcraft-cli" mcp --headless; }
  [[ -n $claude_komut && -x "$HOME/.local/bin/pdfcraft-cli" ]] && { mcp_ekle pdfcraft "$HOME/.local/bin/pdfcraft-cli" mcp; }
  [[ -n $claude_komut && -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft "$HOME/.local/bin/photocraft-cli" mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"; }
@@ -271,7 +271,7 @@ if (( araclar )); then
  hedef_kok="$HOME/.local/share/kurgu-araclar"
  for kaynak in "$repo"/araclar/**/*(.N); do
   goreli=${kaynak#$repo/araclar/}
-  [[ $goreli == kanca.py ]] && continue
+  [[ $goreli == kanca.py || $goreli == */__pycache__/* || $goreli == __pycache__/* || $goreli == *.pyc || ${goreli:t} == .DS_Store ]] && continue
   hedef="$hedef_kok/$goreli"
   if [[ -f $hedef ]] && cmp -s -- "$kaynak" "$hedef"; then continue; fi
   if [[ -e $hedef || -L $hedef ]]; then

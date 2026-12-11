@@ -96,7 +96,7 @@ Başlatıcı: `craft-ac <film|effect|sound|photo|vector> [dosya]`. FilmCraft ve 
 | EffectCraft | 9877 | `effectcraft-cli mcp --bridge 9877` |
 | SoundCraft | 7801 | `soundcraft-cli mcp --connect 7801` |
 | PhotoCraft | 7878 | `photocraft-cli mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"` |
-| VectorCraft | 7979 | `vectorcraft-cli mcp --connect 127.0.0.1:7979` |
+| VectorCraft | 7979 | `vectorcraft-cli mcp` |
 
 | Durum | Ölçüm ve sınır |
 |---|---|

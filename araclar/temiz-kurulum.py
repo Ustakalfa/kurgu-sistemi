@@ -76,7 +76,7 @@ def desired():
             result.add(HOME / '.claude/skills' / cols[1])
     result.update(HOME / '.local/bin' / p.name for p in (ROOT / 'bin').iterdir() if p.is_file())
     result.update(HOME / '.local/bin' / x for x in WRAPPERS)
-    result.update(HOME / '.local/share/kurgu-araclar' / p.relative_to(ROOT / 'araclar') for p in (ROOT / 'araclar').rglob('*') if p.is_file() and p.name != 'kanca.py')
+    result.update(HOME / '.local/share/kurgu-araclar' / p.relative_to(ROOT / 'araclar') for p in (ROOT / 'araclar').rglob('*') if p.is_file() and p.name not in {'kanca.py', '.DS_Store'} and '__pycache__' not in p.parts and p.suffix != '.pyc')
     result.add(HOME / '.config/kurgu-sistemi/modeller.env')
     return result
 

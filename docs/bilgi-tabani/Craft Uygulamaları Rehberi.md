@@ -100,7 +100,7 @@ Bu bölümdeki sonuçlar gerçek çıktı ve ölçüme dayanır; yalnız komutun
 | EffectCraft | 9877 | `effectcraft-cli mcp --bridge 9877` | 36 araç; ekran görüntüsü aracı `screenshot` |
 | SoundCraft | 7801 | `soundcraft-cli mcp --connect 7801` | 17 araç; `execute` için parametre adı `command`; ses içe aktarma her zaman yeni ize gider |
 | PhotoCraft | 7878 | Yerel anahtar dosyasıyla `--control-token-file`; anahtarsız bağlantı reddedilir | 26 araç; arayüz Türkçe |
-| VectorCraft | 7979 | `vectorcraft-cli mcp --connect 127.0.0.1:7979` | 33 araç; yeni belge `file.new`; pencere örtülüyse `render_preview` kullan |
+| VectorCraft | 7979 | `vectorcraft-cli mcp` | 33 araç; yeni belge `file.new`; pencere örtülüyse `render_preview` kullan |
 
 ### Renk düzeltme: dürüst ölçümler
 
@@ -452,7 +452,7 @@ Kaynak: `vectorcraft/README.md`; `docs/mcp.md` araç tablosu; `crates/engine/src
 
 - CLI: `mcp`, `run`, `bench`; örnek `vectorcraft-cli run --in art.vectorcraft --export out.pdf`.
 - Headless: `vectorcraft-cli mcp --headless`. Bayraksız çalıştırma önce `127.0.0.1:7979` dener, yoksa headless’a düşer.
-- Canlı: `vectorcraft --control 7979`; `vectorcraft-cli mcp --connect 127.0.0.1:7979`. Sunucu uygulamadan önce açıldıysa sonradan otomatik bağlanmaz; MCP sürecini yeniden başlatın.
+- Canlı: `vectorcraft --control 7979`; `vectorcraft-cli mcp`. Sunucu uygulamadan önce açıldıysa sonradan otomatik bağlanmaz; MCP sürecini yeniden başlatın.
 - MCP çekirdeği: `command_list`, `command_run`, `command_batch`, `doc_inspect`, `render_preview`; geniş araçlar `list_commands`, `run_command`, `inspect_document`, `select_tool`, `pointer_gesture`, `draw_path`, `draw_shape`, `set_paint`, `open_file`, `save_file`, `export`, `add_text`, `apply_effect`, `pathfinder`, `transform`, `undo`, `redo`. Köprüde `inspect_ui`, `type_text`, `answer_dialog`, `invoke_menu`, `open_panel`, window screenshot.
 
 ### Doğrulanmış komutlar (5+)

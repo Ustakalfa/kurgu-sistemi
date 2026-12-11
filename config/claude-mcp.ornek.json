@@ -46,9 +46,7 @@
     "vectorcraft": {
       "command": "$HOME/.local/bin/vectorcraft-cli",
       "args": [
-        "mcp",
-        "--connect",
-        "127.0.0.1:7979"
+        "mcp"
       ]
     },
     "vectorcraft-headless": {
