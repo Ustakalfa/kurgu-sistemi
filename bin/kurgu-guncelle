@@ -2,6 +2,11 @@
 # Oturum açılışını hiçbir koşulda engelleme.
 {
   set -u
+  if [[ ${1:-} == --tam ]]; then
+    kok=${KURGU_SISTEMI_KOK:-${0:A:h:h}}
+    KURGU_SISTEMI_KOK="$kok" "$kok/kur-yeni-mac.sh" --otomatik
+    exit $?
+  fi
   kok=${KURGU_SISTEMI_KOK:-${0:A:h:h}}
   sessiz=0; zorla=0
   for secenek in "$@"; do

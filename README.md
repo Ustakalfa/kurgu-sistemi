@@ -1,10 +1,8 @@
-## Hızlı kurulum
+> **Claude’a kurdur**  
+> Claude Code’a şunu yazın: `https://github.com/Ustakalfa/kurgu-sistemi bu repoyu kur` — gerisini Claude yapar.  
+> Güncellemek için: `kurgu sistemini güncelle`.
 
-```sh
-git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git ~/github-repolar/kurgu-sistemi && cd ~/github-repolar/kurgu-sistemi && ./kur-yeni-mac.sh
-```
-
-[Ajanlar ve modeller](docs/ajanlar-ve-modeller.md) · [Bilgi tabanı dizini](docs/bilgi-tabani/README.md) · [A–Z kurulum](docs/kurulum.md). Mevcut sahibin makinesinde `--claude-md` çalıştırmadan önce kuru farkı inceleyin.
+Elle kurulum: `git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git "$HOME/kurgu-sistemi" && cd "$HOME/kurgu-sistemi" && ./kur-yeni-mac.sh --otomatik`
 
 # Kurgu Sistemi
 

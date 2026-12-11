@@ -16,7 +16,7 @@ fi
 if [[ $(uname -s) != Darwin ]]; then
  print -u2 'Bu kurulum yalnız macOS içindir. Linux desteklenmiyor; docs/kurulum.md içindeki elle adımlara bakın.'; exit 1
 fi
-if (( ! $+commands[brew] )); then
+if (( ! kuru && ! $+commands[brew] )); then
  print -u2 'Homebrew yok. Resmî Homebrew kurulum yönergesindeki komutu inceleyip kendiniz çalıştırın: https://brew.sh/'; exit 1
 fi
 if [[ ! -f "$repo/vendor/avenoxskills/skills/avenox-video/SKILL.md" ]]; then
@@ -32,6 +32,36 @@ model_ayar="$HOME/.config/kurgu-sistemi/modeller.env"
 if [[ ! -e $model_ayar ]]; then
  print "Model ayarı: $repo/config/modeller.ornek.env → $model_ayar"
  if (( ! kuru )); then mkdir -p -- "${model_ayar:h}"; cp -- "$repo/config/modeller.ornek.env" "$model_ayar"; fi
+fi
+# Kullanıcının model tercihlerini koruyarak yalnız yeni anahtarları ekle.
+if [[ -f $model_ayar ]]; then
+ if (( kuru )); then print "Model ayarı eksik anahtarlar denetlenir: $model_ayar"
+ else
+  python3 - "$repo/config/modeller.ornek.env" "$model_ayar" <<'PYMODELS'
+from pathlib import Path
+import re, sys
+source, target = map(Path, sys.argv[1:])
+text = target.read_text()
+known = set(re.findall(r'^([A-Za-z_][A-Za-z_0-9]*)=', text, re.M))
+missing = [line for line in source.read_text().splitlines() if re.match(r'^[A-Za-z_][A-Za-z_0-9]*=', line) and line.split('=',1)[0] not in known]
+if missing:
+    with target.open('a') as out:
+        out.write('\n# Yeni kurgu sistemi ayarları\n' + '\n'.join(missing) + '\n')
+PYMODELS
+ fi
+fi
+# Yalnız bu depoya işaret eden kırık bağları kaldır.
+if (( skills || bin )); then
+ for dizin in "$HOME/.claude/skills" "$HOME/.local/bin"; do
+  [[ -d $dizin ]] || continue
+  for bag in "$dizin"/*(N@); do
+   [[ -e $bag ]] && continue
+   hedef_bag=$(readlink "$bag")
+   [[ $hedef_bag == "$repo"/* ]] || continue
+   print "Kırık depo bağı kaldır: $bag"
+   (( kuru )) || rm -- "$bag"
+  done
+ done
 fi
 yedek_tarihi=$(date '+%Y%m%d-%H%M%S')
 run() { print -r -- "Komut: ${(q)@}"; (( kuru )) || "$@"; }

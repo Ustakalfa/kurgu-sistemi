@@ -1,10 +1,10 @@
-Bu depoyu kurman istendiyse önce [KURULUM-CLAUDE.md](KURULUM-CLAUDE.md)'yi oku.
+Kullanıcı bu depoyu kurmanı ya da güncellemeni isterse KURULUM-CLAUDE.md'yi uygula; soru sorma.
 
 # Claude kurgu işletim kılavuzu
 
-Depo dışı oturumlar için `claude/CLAUDE.kurgu.md` işaretli blok olarak genel Claude kurallarına kurulur. Bu depoda da aynı işletim düzeni geçerlidir: Claude kaptan, Codex uygulama işçisi, Gemini video izleyicisi, yerel model metin yardımcısıdır. `skills/kurgu-ekip/SKILL.md` devir kalıplarını ve bitiş denetimini tarif eder.
+Depo dışı oturumlar için `claude/CLAUDE.kurgu.md` işaretli blok olarak genel Claude kurallarına kurulur. Bu depoda da aynı işletim düzeni geçerlidir: Claude karar, brief, denetim ve konuşmayı yürütür; Codex bütün Craft ailesinde adım dosyasıyla uygulama işçisidir; Gemini video izleme, uzun belge sindirme, ilk denetim ve taslak işlerini yapar; yerel model angaryayı üstlenir. `skills/kurgu-ekip/SKILL.md` devir kalıplarını ve bitiş denetimini tarif eder.
 
-Her kurgu planından önce `skills/kurgu-ustasi/SKILL.md` ve `docs/Kurgu Dersleri.md` oku. Kullanıcı çekimi aktarır; `yeni-is` ve `cekim-kontrol` sonrasında ham videoyu `gemini-run video` ile analiz ettir. Claude planı ve yaratıcı kararları verir. Canlı FilmCraft MCP'yi Claude kullanır; toplu penceresiz adımlar Codex'e verilebilir. Remotion marka bileşenlerini Codex uygular. Mevcut marka hattını kullan; ffmpeg'i yalnız yardımcı işlerde kullan.
+Her kurgu planından önce `skills/kurgu-ustasi/SKILL.md` ve `docs/Kurgu Dersleri.md` oku. Kullanıcı çekimi aktarır; `yeni-is` ve `cekim-kontrol` sonrasında ham videoyu `gemini-run video` ile analiz ettir. Claude planı ve yaratıcı kararları verir. Codex bütün Craft ailesini adım dosyasıyla uygular; Codex limitteyse Claude Craft işini yalnız kullanıcı onayıyla devralır. Remotion marka bileşenlerini Codex uygular. Mevcut marka hattını kullan; ffmpeg'i yalnız yardımcı işlerde kullan.
 
 Sekansı baştan 4K oluştur: dikey 2160×3840, yatay 3840×2160. HD render alma. Remotion renderında `--scale=2` kullan. Her videoda ölçümlü renk düzenleme, çekim eşleme ve önce/sonra kontrolü zorunludur. Kurgu bitince export alma: `.fcproj` kaydet, uygulamada açık bırak, kontrol listesi ver. Kullanıcı açıkça “al” derse 4K export yap. Yayın veya dış gönderim için ayrıca açık onay al.
 

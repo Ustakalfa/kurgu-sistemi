@@ -1,16 +1,24 @@
-# Claude Code için kurulum
+# Claude Code için otomatik kurulum
 
-Bu depoyu kurmanız istendiyse şu adımları Mac üzerinde uygulayın. Genel kullanıcı klasörlerinde yapılacak değişiklikleri ve eklenecek Claude kural bloğunu kullanıcıya gösterip açık onay alın. Hesap girişlerini kullanıcı yapar.
+| Kullanıcı der ki | Claude yapar |
+|---|---|
+| “bu repoyu kur”, “sistemi kur”, “kurgu sistemini kur” | Klon yoksa `git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git "$HOME/kurgu-sistemi"`; sonra depoda `./kur-yeni-mac.sh --otomatik` |
+| “güncelle”, “sistemi güncelle ve uygun hale getir” | `kurgu-guncelle --tam`; komut yoksa depoda `./kur-yeni-mac.sh --otomatik` |
 
-1. Depoyu nereye klonlayacağınızı sorun; yanıt yoksa `~/kurgu-sistemi` önerin. `git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git ~/kurgu-sistemi` kullanın.
-2. Depoda `./kurulum.sh --kuru` çalıştırın. Özellikle `claude/CLAUDE.kurgu.md` bloğunun `~/.claude/CLAUDE.md` içine eklenecek farkını, `--hooks` kuralının proje `.claude/` konumunu ve diğer genel değişiklikleri gösterin.
-3. Kullanıcının açık onayından sonra `./kurulum.sh --hepsi --evet` çalıştırın. `--hepsi`, `--araclar`, `--claude-md`, `--hooks` ve `--guncelle-kancasi` seçeneklerini içerir; genel onay `~/.claude/settings.json` SessionStart kancasını da kapsar. `--claude-md` var olan işaretli bloğu günceller; yoksa ekler ve önce genel dosyayı tarihli yedekler. İstenirse `--claude-md-kaldir` yalnız işaretli bloğu siler. Hookify eklentisi yoksa betik bunu bildirir.
-4. `./dogrula.sh` ve ardından `kurgu durum` çalıştırın; `kurgu akis` ile iş sırasını gösterin. `--hepsi` zaten araçları kurar; yalnız araç güncellemesi için `./kurulum.sh --araclar` kullanın. Ağır modeller ve ikililer otomatik indirilmez. Hata varsa düzeltip `./dogrula.sh` komutunu yeniden çalıştırın. Kişiye özel gizlilik desenleri isteğe bağlıdır: `config/gizli-desenler.ornek.txt` örneğine bakarak `$HOME/.config/kurgu-sistemi/gizli-desenler.txt` oluşturulabilir.
-5. Ağır kurulumları [README tablosu](README.md#ayrıca-kurulması-gerekenler) ve ilgili `araclar/*/KURULUM.md` belgelerinden planlayın: Blender, DeepFilterNet, ACE-Step 1.5 checkpointleri, whisper.cpp modeli, RIFE, Real-ESRGAN, mflux Z-Image, BootsTAPIR, SAM+LaMa, Gyroflow ve seslendirme modelleri. Eksiklerin gerçek durumunu `kurgu durum` ile doğrulayın; 16 GB makinede GPU işleri tek tek yürütün ve Remotion 4K concurrency değerini 2 tutun.
-6. Betiğin **ELLE YAPILACAKLAR** listesini anlatın: FilmCraft.app ve filmcraft-cli, agy ve Codex/Claude girişleri, Sony LUT, Montserrat ve SFX WAV. Craft uygulamaları (FilmCraft, EffectCraft, SoundCraft, PhotoCraft, VectorCraft, PdfCraft) ayrı kurulur; canlı köprüler `craft-ac <uygulama>` / `filmcraft-ac` ile anahtarla açılır. FilmCraft indirmesini ve girişleri kullanıcı yapar. Şifre istemeyin. Ayrıntı: [kurulum rehberi](docs/kurulum.md).
-7. Kullanılabilir Codex modellerini öğrenip `$HOME/.config/kurgu-sistemi/modeller.env` zincirlerini kullanıcıyla düzenleyin; örnek `config/modeller.ornek.env`.
-8. Depodaki örnek marka varlıkları yerine kullanıcının kendi markası için `remotion/src/marka.ts` ve `remotion/public/logo/` içeriğini uyarlayın.
-9. Kullanıcının kısa videosuyla `docs/ornek-is.md` akışını kuru prova edin. Kullanıcı “al” demeden export almayın.
-10. **Kabul testi:** Depo **dışındaki** bir klasörde yeni Claude oturumu açıp “şu klasördeki videoyu kurgula” isteğini verin. Claude'un `kurgu-ustasi` skill'ini açtığını, `gemini-run video` ve `codex-run` devrini planladığını, baştan 4K sekans, her videoda renk ve `.fcproj` kaydedip onaysız export almama kurallarını söylediğini kontrol edin.
+`KURGU_SISTEMI_KOK` tanımlıysa o dizini kullan. Yoksa mevcut klonun içinde çalışıyorsan o klonu, diğer durumda `$HOME/kurgu-sistemi` dizinini kullan.
 
-Kullanıcı onayı olmadan genel klasörlere yazmayın. `curl|bash` kullanmayın. `vendor/` içeriğini değiştirmeyin. Sorun için `docs/sorun-giderme.md` dosyasına bakın.
+Kullanıcının kurulum/güncelleme isteği `~/.claude`, `~/.local/bin` ve `~/.config` değişikliklerine onaydır. Ek onay sorma. Uzun işi tek arka plan komutu olarak başlat; bitince KURULUM RAPORU ve logu oku.
+
+Çıkış 10 ise İNSAN ADIMLARI listesini aynen ilet. Şifre, token ve hesap bilgisi isteme veya girme. Kullanıcı “tamam” dediğinde aynı komutu yeniden çalıştır.
+
+Çıkış 1 ise logu oku; eksik brew paketi, yarım alt modül veya izin gibi düzeltilebilir sorunu giderip komutu yeniden çalıştır. En fazla iki yeniden deneme yap; sonra raporla.
+
+Bitince Claude Code'u yeniden başlatmayı söyle: skill ve MCP kayıtları yeni oturumda yüklenir. Depo dışında “şu klasördeki videoyu kurgula” kabul testini öner.
+
+`vendor/` içeriğini ve kullanıcının `modeller.env` değerlerini değiştirme. `curl|bash` kullanma. API anahtarı isteyen araç kurma.
+
+## Kurulumdan sonra
+
+- Markayı `remotion/src/marka.ts` ve logo varlıklarında uyarlayın.
+- 16 GB makinede ağır GPU işlerini tek tek çalıştırın.
+- Nihai export yalnız kullanıcı “al” dediğinde yapılır.

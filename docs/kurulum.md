@@ -4,11 +4,13 @@
 
 ## Hızlı kurulum ve A’dan Z’ye sıra (2026-12-09)
 
+Klon hedefi: `KURGU_SISTEMI_KOK` varsa o; mevcut klon içinden çalıştırılırsa o klon; aksi halde `$HOME/kurgu-sistemi`. Tam güncelleme: `kurgu-guncelle --tam`.
+
 ```sh
-git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git "$HOME/github-repolar/kurgu-sistemi" && cd "$HOME/github-repolar/kurgu-sistemi" && ./kur-yeni-mac.sh
+git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git "$HOME/kurgu-sistemi" && cd "$HOME/kurgu-sistemi" && ./kur-yeni-mac.sh --otomatik
 ```
 
-Boş Mac’te önce Homebrew [resmî yönergesi](https://brew.sh/) ile kurulur; ardından bu komut kullanılır. `kur-yeni-mac.sh` ağır modelleri ayrıca sorar.
+Boş Mac’te önce Homebrew [resmî yönergesi](https://brew.sh/) ile kurulur; ardından bu komut kullanılır. `kur-yeni-mac.sh --otomatik` soru sormaz; en az 30 GB boş alan varsa modelleri kurar.
 
 0. **Gereksinimler:** macOS, Apple Silicon, yönetici erişimi, boş disk ve internet; Homebrew'ü [resmî siteden](https://brew.sh/) kurun.
 1. **Homebrew:** `brew bundle --file Brewfile`; zorunlu, kurgu, 3D ve font bölümlerini yükler.
@@ -23,7 +25,7 @@ Boş Mac’te önce Homebrew [resmî yönergesi](https://brew.sh/) ile kurulur; 
 10. **Doğrulama:** `kurgu durum` ve `./dogrula.sh`.
 11. **Sorun giderme:** [Sorun giderme](sorun-giderme.md) ve aşağıdaki sık hata tablosuna bakın.
 
-`./kur-yeni-mac.sh` bağımlılık kurulumundan sonra ağır modeller için ayrı onay ister. Mevcut sahibin makinesinde `--claude-md` genel Claude kuralını değiştireceği için önce kuru çıktısını inceleyin.
+`./kur-yeni-mac.sh --otomatik` kurulum, model, doğrulama ve durum adımlarını raporlar. Mevcut sahibin makinesinde `--claude-md` genel Claude kuralını değiştireceği için önce kuru çıktısını inceleyin.
 
 ## Ayrıntılı kurulum ve geri alma notları
 
@@ -219,17 +221,11 @@ Betik shell ve Python sözdizimini, JSON dosyalarını, Remotion tip kontrolün�
 
 ## Güncelleme
 
-
 ```sh
-cd ~/kurgu-sistemi
-git pull
-git submodule update --init --recursive
-./kurulum.sh --hepsi
-./dogrula.sh
+kurgu-guncelle --tam
 ```
 
-
-Yerel değişiklik varsa `git pull` öncesi ne yapılacağına kullanıcı karar vermelidir.
+Komut henüz bağlı değilse mevcut klonda `./kur-yeni-mac.sh --otomatik` çalıştırın. Yerel değişiklik varsa hızlı çekme atlanır, kurulum devam eder. İşlem sonunda tek KURULUM RAPORU ve eksik insan adımları gösterilir.
 
 ## Kaldırma ve geri alma
 
