@@ -152,7 +152,7 @@ def analyze(path, quick):
 def md(rs, folder, gemini, gemini_calisti, gemini_denendi):
     now = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %Z')
     katmanlar = 'yerel ölçüm + Gemini' if gemini_calisti else 'yerel ölçüm (Gemini denendi, çalışmadı)' if gemini_denendi else 'yerel ölçüm'
-    lines = [f'# Çekim kontrol raporu', '', f'- Tarih: {now}', f'- Klasör: `{folder}`', f'- Klip sayısı: {len(rs)}', f'- Toplam süre: {tc(sum(r['duration'] for r in rs))}', f'- Katmanlar: {katmanlar}', '', '## Özet tablo', '', '| Klip | Süre | Format (codec/profil, bit, kroma) | Çözünürlük·fps | Gamma (Log/709) | Ses | Görüntü | Durum |', '|---|---|---|---|---|---|---|---|']
+    lines = [f'# Çekim kontrol raporu', '', f'- Tarih: {now}', f'- Klasör: `{folder}`', f'- Klip sayısı: {len(rs)}', '- Toplam süre: ' + tc(sum(r['duration'] for r in rs)), f'- Katmanlar: {katmanlar}', '', '## Özet tablo', '', '| Klip | Süre | Format (codec/profil, bit, kroma) | Çözünürlük·fps | Gamma (Log/709) | Ses | Görüntü | Durum |', '|---|---|---|---|---|---|---|---|']
     fields = ['codec','profile','depth','chroma','resolution','fps','gamma']
     modes = {f: collections.Counter(str(r.get(f,'?')) for r in rs if not r['bad']).most_common(1)[0][0] for f in fields if any(not r['bad'] for r in rs)}
     deviations = []
@@ -183,7 +183,8 @@ def md(rs, folder, gemini, gemini_calisti, gemini_denendi):
                     note = ' (baş/son siyahı; bilgi)' if key=='black' and (a<.5 or b>=min(r['duration'],r.get('limit') or r['duration'])-.5) else (' (statik çekim olabilir)' if key=='freeze' else '')
                     lines.append(f'- {label}: {tc(a)}–{tc(b)}{note}')
         e=r['exposure']; lines.append(f"- Pozlama: min YMIN {e[0]:.1f}, ortalama YAVG {e[1]:.1f}, max YMAX {e[2]:.1f} IRE." if e else '- Pozlama: ölçülemedi')
-        lines.append(f"- Titreme kaba ipucu: {'ölçülemedi' if r['flicker'] is None else f'işaret değişimi %{r["flicker"]*100:.0f}'}.")
+        titreme = "ölçülemedi" if r["flicker"] is None else f"işaret değişimi %{r['flicker']*100:.0f}"
+        lines.append(f"- Titreme kaba ipucu: {titreme}.")
         lines.append('- Bulgular: ' + ('; '.join(f'{a} {b}' for a,b in r['issues']) if r['issues'] else 'yok.'))
         lines.append('')
     lines += ['## Kurguda dikkat', '']

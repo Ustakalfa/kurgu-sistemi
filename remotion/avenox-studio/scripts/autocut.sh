@@ -13,8 +13,12 @@
 # Çıktı: video_cut.xml  →  Premiere'de File > Import ile aç.
 # ───────────────────────────────────────────────
 set -e
-AE="$HOME/Desktop/videoassets/auto-editor"
-IN="$1"
+AE="${AUTO_EDITOR:-$(command -v auto-editor)}"
+if [ -z "$AE" ] || [ ! -x "$AE" ]; then
+  echo "auto-editor bulunamadı; uv tool install auto-editor veya AUTO_EDITOR yolunu ayarlayın" >&2
+  exit 127
+fi
+IN="${1:-}"
 
 if [ -z "$IN" ] || [ ! -f "$IN" ]; then
   echo "❌ Dosya yok. Kullanım: autocut.sh <video> [agresif|denge|koruyucu | threshold% margin]"
@@ -22,7 +26,7 @@ if [ -z "$IN" ] || [ ! -f "$IN" ]; then
 fi
 
 # Preset veya elle ayar
-case "$2" in
+case "${2:-}" in
   agresif)   THRESH="0.6%"; MARGIN="0.4s" ;;
   ""|denge)  THRESH="0.6%"; MARGIN="2s" ;;
   koruyucu)  THRESH="0.6%"; MARGIN="7.5s" ;;   # ≤15sn boşlukları korur

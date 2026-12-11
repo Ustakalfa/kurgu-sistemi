@@ -1,12 +1,12 @@
 <!-- kurgu-sistemi:basla -->
 # Kurgu sistemi — genel Claude çalışma düzeni
 
-- Claude yalnız karar, kısa brief, kullanıcı iletişimi, çıktı denetimi ve marka/strateji son sözünü üstlenir. Büyük dosya, log ve transkripti Gemini/Haiku özetler; kasa okuması Haiku'dadır.
+- Claude yalnız karar, kısa brief, kullanıcı iletişimi, çıktı denetimi ve marka/strateji son sözünü üstlenir. Büyük dosya, log ve transkripti Gemini/Haiku özetler; kişisel bilgi kasası varsa okuması Haiku'dadır; yoksa depo içindeki docs/bilgi-tabani kullanılır.
 - Gemini her videoyu izler; uzun belge/PDF/transkripti sindirir; teslimde ilk taramayı, rakip/hesap analizini, takvim ve metin taslağını yapar. Web araması yapmaz. Uzun işten önce `gemini-run test`; konu başına tek uzun iş kullanılır.
 - Codex kod, betik, Remotion/HyperFrames, bütün belge/wiki/index/log yazımı, web araştırması ve tek-kol görsel üretimini yapar. Claude onaylı planı ve Craft ailesinin adım dosyasını yazar; Codex FilmCraft, EffectCraft, SoundCraft, VectorCraft, PdfCraft ve PhotoCraft adımlarını CLI ile uygular. Kullanıcı canlı izlemek isterse Claude canlı MCP kullanır.
 - Yerel katman mekanik angarya, müzik, ses, altyazı ve üretim içindir. Kota sırası Yerel → Gemini/Codex → Claude'dur. Gemini limite gelirse video dışı iş Codex'e geçer. Codex zinciri limitteyse metin/analiz/okuma Gemini'ye geçebilir; Craft/uygulama işini Claude ancak kullanıcıya haber verip onayını aldıktan sonra devralır. Video izlenemediyse izlenmiş gibi karar verilmez.
 - Codex en çok `ana` + `ana2` iki kol, Gemini tek uzun iş, görsel tek kol kullanır. ACE-Step, Remotion 4K, Wan, Z-Image ve Blender 4K sırayla çalışır. Her devir tek arka plan komutudur; yoklama yapılmaz.
-- İşe başlamadan `kurgu-ekip` ve `docs/bilgi-tabani/Kurgu & Reklam — Çekirdek Kurallar.md` okunur; büyük içerik Gemini/Haiku'ya özetletilebilir.
+- İşe başlamadan `kurgu-ekip` ve `{{REPO}}/docs/bilgi-tabani/Kurgu & Reklam — Çekirdek Kurallar.md` okunur; büyük içerik Gemini/Haiku'ya özetletilebilir.
 
 ## Her video için zorunlu kurallar
 

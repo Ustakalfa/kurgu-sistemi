@@ -57,6 +57,17 @@ if (( $# != 0 )); then
   fi
 fi
 
+if ! command -v agy >/dev/null 2>&1; then
+  print -u2 "agy (Antigravity CLI) kurulu değil: Antigravity uygulamasından CLI'yı etkinleştir, giriş yap"
+  if [[ "$tur" == video ]]; then
+    print -u2 'gemini-run: video izlenemedi, izlenmiş gibi karar verme'
+    exit 127
+  fi
+  if [[ "${GEMINI_CODEX_YEDEK:-1}" != 0 ]] && (( ! test_modu )); then
+    exec codex-run ana "$prompt"
+  fi
+  exit 127
+fi
 log="$HOME/.gemini/gemini-run-kullanim.csv"
 mkdir -p -- "${log:h}" || exit 1
 [[ -f "$log" ]] || print 'zaman,tur,model,sure_sn,sonuc' > "$log"
@@ -66,7 +77,7 @@ for model in "${zincir[@]}"; do
   out=$(mktemp -t gemini-run-out.XXXXXX) || exit 1
   err=$(mktemp -t gemini-run-err.XXXXXX) || { rm -f -- "$out"; exit 1; }
   bas=$SECONDS
-  "$HOME/.local/bin/agy" -p "$prompt" --model "$model" --print-timeout 600s > "$out" 2> "$err" < /dev/null
+  agy -p "$prompt" --model "$model" --print-timeout 600s > "$out" 2> "$err" < /dev/null
   kod=$?
   sure=$(( SECONDS - bas ))
 

@@ -1,5 +1,7 @@
 # Kurulum
 
+> **Müşteri / yeni Mac kontrol listesi:** Homebrew → `kur-yeni-mac.sh` → ArtCraft Launcher ile Craft uygulamaları → `codex login` → Antigravity `agy` girişi → Ollama modelleri → `kurgu durum`.
+
 ## Hızlı kurulum ve A’dan Z’ye sıra (2026-12-09)
 
 ```sh
@@ -13,7 +15,7 @@ Boş Mac’te önce Homebrew [resmî yönergesi](https://brew.sh/) ile kurulur; 
 2. **uv:** `./kurulum.sh --uv-araclar` auto-editor, DeepFilterNet, edge-tts, mflux ve scenedetect kurar.
 3. **npm:** `./kurulum.sh --bagimliliklar` Codex, Claude Code ve repomix kurar. Remotion için `cd remotion && npm ci`; HyperFrames için `vendor/hyperframes` içindeki paket yönergesini izleyin.
 4. **Uygulamalar:** FilmCraft, EffectCraft, SoundCraft, VectorCraft, PdfCraft, PhotoCraft ve ArtCraft Launcher uygulamalarını üreticinin resmî dağıtımından; Blender'ı Brewfile üzerinden; Antigravity'yi Google'ın resmî sayfasından; DaVinci Resolve'u Blackmagic Design, HandBrake'i handbrake.fr, OBS'yi obsproject.com, Obsidian'ı obsidian.md adresinden kurun. Windows LM Studio için lmstudio.ai kullanın. Uygulama paketlerinin lisanslı dağıtım adresleri depoda tutulmaz.
-5. **Depo bağları:** `./kurulum.sh --skills --bin --araclar` becerileri, yürütücüleri ve kurgu araçlarını bağlar. Craft CLI dosyalarını kurulu `/Applications/<Craft>.app/Contents/MacOS/` içinden `~/.local/bin/` altına bağlayın; paket içinde CLI yoksa resmî ayrı CLI dağıtımını aynı dizine kurun.
+5. **Depo bağları:** `./kurulum.sh --skills --bin --araclar` becerileri, yürütücüleri ve kurgu araçlarını bağlar. FilmCraft, EffectCraft, SoundCraft, VectorCraft ve PdfCraft CLI dosyalarını ArtCraft Launcher `~/.local/bin/` altına kurar; PhotoCraft CLI uygulama paketindedir. `kurulum.sh` bulunan paket CLI dosyasını gerektiğinde bağlar.
 6. **MCP:** `./kurulum.sh --mcp` altı Craft ailesinin canlı ve başsız sunucularını kullanıcı kapsamına kaydeder; mevcut kayıtları atlar. [Craft MCP matrisi](craft-ailesi.md#craft-mcp-kurulum-matrisi-2026-12-09) adları ve portları gösterir. meta-ads isteğe bağlıdır; kendi hesabınızla bağlayın.
 7. **Claude:** `config/claude-settings.ornek.json` statusLine, SessionStart ve PreToolUse örneğidir. `hooks/` altındaki genel kancaları inceleyin. frontend-design, hookify, claude-md-management, claude-code-setup ve discernment-nudge eklentilerini resmî eklenti arayüzünden kurun. Kişisel marketplace ve Composio isteğe bağlıdır.
 8. **Ajanlar:** Codex için `config/codex-config.ornek.toml`, Gemini için Antigravity girişi, Ollama için `brew services start ollama`, Windows için LM Studio yerel sunucusunu kullanın. [Ajanlar ve modeller](ajanlar-ve-modeller.md) görev paylaşımını açıklar.
@@ -132,7 +134,7 @@ ollama list
 
 ### 8. FilmCraft 0.17.1
 
-FilmCraft.app 0.17.1 sürümünü resmi dağıtımından `/Applications/FilmCraft.app` konumuna yerleştirin. İndirme URL'si depoda doğrulanmadı. `filmcraft-cli` dosyası `~/.local/bin/filmcraft-cli` olmalı ve çalıştırılabilir olmalıdır.
+ArtCraft Launcher üzerinden FilmCraft.app 0.17.1 sürümünü `/Applications/FilmCraft.app` konumuna kurun. İndirme URL'si depoda doğrulanmadı. `filmcraft-cli` dosyası `~/.local/bin/filmcraft-cli` olmalı ve çalıştırılabilir olmalıdır.
 
 Canlı mod: `./kurulum.sh --bin --mcp` eksik kontrol anahtarını `umask 077` ve `openssl rand -hex 32` ile `~/.config/filmcraft/control-token` yolunda üretir (izin 600), iki başlatıcıyı `~/.local/bin/` altına bağlar. Anahtarı depoya veya kasaya kopyalamayın.
 
@@ -153,7 +155,7 @@ claude mcp add filmcraft-headless -- "$HOME/.local/bin/filmcraft-cli" mcp
 
 ### 8b. Diğer Craft uygulamaları
 
-EffectCraft, SoundCraft, PhotoCraft, VectorCraft ve PdfCraft ayrı uygulamalardır; resmi dağıtımlarından kurulur (indirme adresleri depoda doğrulanmadı). CLI'ler `~/.local/bin/<uygulama>-cli` konumunda olmalıdır; doğrulanan sürümler [Sürümler](surumler.md) sayfasındadır. `./kurulum.sh --bin --mcp` eksik PhotoCraft kontrol anahtarını da `~/.config/photocraft/control-token` yolunda üretir. Canlı köprü:
+EffectCraft, SoundCraft, PhotoCraft, VectorCraft ve PdfCraft ayrı uygulamalardır; ArtCraft Launcher üzerinden kurulur (indirme adresleri depoda doğrulanmadı). CLI'ler `~/.local/bin/<uygulama>-cli` konumunda olmalıdır; doğrulanan sürümler [Sürümler](surumler.md) sayfasındadır. `./kurulum.sh --bin --mcp` eksik PhotoCraft kontrol anahtarını da `~/.config/photocraft/control-token` yolunda üretir. Canlı köprü:
 
 ```sh
 craft-ac effectcraft
@@ -188,7 +190,8 @@ Doğrulanmış Node sürümleri için `remotion/NODE_SURUMU.md` dosyasına bakı
 |---|---|
 | `--kuru` | Komutları gösterir, çalıştırmaz; tek başına tüm bölümleri seçer |
 | `--bagimliliklar` | Brewfile, uv araçları, Codex, Ollama modelleri ve Whisper modeli |
-| `--skills` | HARITA'daki uygun becerileri `~/.claude/skills/` altına sembolik bağlar |
+| `--skills` | HARITA'daki uygun becerileri `~/.claude/skills/` altına sembolik bağlar; kişisel kasa skill’lerini yalnız `BEYIN_KASASI` varsa bağlar |
+| `--kisisel-skills` | `bitirme-kocu` ve `fikir-bankasi` skill’lerini kasa koşulu olmadan bağlar |
 | `--bin` | `bin/*` araçlarını `~/.local/bin/` altına sembolik bağlar |
 | `--mcp` | canlı ve başsız FilmCraft MCP kayıtlarını ekler |
 | `--remotion` | `remotion/` içinde `npm ci` çalıştırır |

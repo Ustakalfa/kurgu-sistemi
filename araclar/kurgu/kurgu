@@ -14,7 +14,7 @@ ZIMAGE = Path.home() / '.cache/huggingface/hub/models--mflux-community--z-image-
 TOOLS = [
  ('İzleme & analiz','ffprobe','ffprobe','Medya akışlarını inceler.','ffprobe girdi.mp4',None,[], '-version'),
  ('İzleme & analiz','scenedetect','scenedetect','Sahne değişimlerini bulur.','scenedetect -i girdi.mp4 detect-content list-scenes',None,[],None),
- ('İzleme & analiz','beyin-ara','beyin-ara','Yerel bilgi notlarında arama yapar.','beyin-ara "kurgu"',None,['ollama'],None),
+ ('İzleme & analiz','beyin-ara','beyin-ara','İsteğe bağlı (kişisel kasa): yerel bilgi notlarında arama yapar.','beyin-ara "kurgu"',None,['ollama'],None),
  ('Kesim & kurgu','FilmCraft','filmcraft-cli','FilmCraft komut satırı ile kurguyu yönetir.','filmcraft-cli girdi.mp4',None,['FilmCraft.app'],None),
  ('Kesim & kurgu','filmcraft-ac','filmcraft-ac','FilmCraft uygulamasını açar.','filmcraft-ac',None,['FilmCraft.app'],None),
  ('Kesim & kurgu','filmcraft-kopru','filmcraft-kopru','FilmCraft köprüsünü yönetir.','filmcraft-kopru durum',None,['FilmCraft.app'],None),

@@ -13,7 +13,7 @@ done
 
 # --- Dosya listesi: git > rg > find (sırayla) ---
 liste() {
- if (( $+commands[git] )) && git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+ if [[ ${KURGU_DOGRULA_GITSIZ:-0} != 1 ]] && (( $+commands[git] )) && git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
   git -C "$repo" ls-files -co --exclude-standard | while IFS= read -r dosya; do
    [[ $dosya == vendor/* || $dosya == remotion/node_modules/* ]] && continue
    [[ -f $dosya ]] && print -r -- "$dosya"

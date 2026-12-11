@@ -28,7 +28,12 @@ cikti="${cikti:A}"
 mkdir -p "${cikti:h}"
 talimat="Görsel üretim aracını kullanarak YALNIZCA BİR KEZ görsel üret ve sonucu PNG olarak tam şu yola kaydet: $cikti . Kontrol edip yeniden üretme, varyant üretme, kodla çizme. İstek: $prompt"
 
+if ! command -v codex >/dev/null 2>&1; then
+  print -u2 'codex kurulu değil: brew install codex (ya da npm i -g @openai/codex), sonra codex login'
+  exit 127
+fi
 log="$HOME/.codex/codex-run-kullanim.csv"
+mkdir -p "${log:h}" || exit 1
 [[ -f "$log" ]] || print 'zaman,tur,model,efor,sure_sn,sonuc' > "$log"
 model_hatasi_sayisi=0
 for model in ${=CODEX_IMG_MODEL:-gpt-6-sol}; do

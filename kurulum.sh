@@ -2,11 +2,11 @@
 set -u
 setopt pipe_fail null_glob
 repo=${0:A:h}
-kuru=0; evet=0; bag=0; skills=0; bin=0; mcp=0; remotion=0; araclar=0; claude_md=0; claude_md_kaldir=0; hooks=0; guncelle_kancasi=0; guncelle_kancasi_kaldir=0; uv_araclar=0; modeller=0
-kullanim() { print 'Kullanım: ./kurulum.sh [--kuru] [--evet] [--bagimliliklar] [--uv-araclar] [--modeller] [--skills] [--bin] [--mcp] [--remotion] [--araclar] [--claude-md] [--claude-md-kaldir] [--hooks] [--guncelle-kancasi] [--guncelle-kancasi-kaldir] [--hepsi]'; }
+kuru=0; evet=0; bag=0; skills=0; bin=0; mcp=0; remotion=0; araclar=0; claude_md=0; claude_md_kaldir=0; hooks=0; guncelle_kancasi=0; guncelle_kancasi_kaldir=0; uv_araclar=0; modeller=0; kisisel_skills=0
+kullanim() { print 'Kullanım: ./kurulum.sh [--kuru] [--evet] [--bagimliliklar] [--uv-araclar] [--modeller] [--skills] [--kisisel-skills] [--bin] [--mcp] [--remotion] [--araclar] [--claude-md] [--claude-md-kaldir] [--hooks] [--guncelle-kancasi] [--guncelle-kancasi-kaldir] [--hepsi]'; }
 for arg in "$@"; do
  case $arg in
- --kuru) kuru=1;; --evet) evet=1;; --bagimliliklar) bag=1;; --uv-araclar) uv_araclar=1;; --modeller) modeller=1;; --skills) skills=1;; --bin) bin=1;; --mcp) mcp=1;; --remotion) remotion=1;; --araclar) araclar=1;; --claude-md) claude_md=1;; --claude-md-kaldir) claude_md_kaldir=1;; --hooks) hooks=1;; --guncelle-kancasi) guncelle_kancasi=1;; --guncelle-kancasi-kaldir) guncelle_kancasi_kaldir=1;; --hepsi) bag=1; skills=1; bin=1; mcp=1; remotion=1; araclar=1; claude_md=1; hooks=1; guncelle_kancasi=1;; *) kullanim; exit 2;; esac
+ --kuru) kuru=1;; --evet) evet=1;; --bagimliliklar) bag=1;; --uv-araclar) uv_araclar=1;; --modeller) modeller=1;; --skills) skills=1;; --kisisel-skills) kisisel_skills=1; skills=1;; --bin) bin=1;; --mcp) mcp=1;; --remotion) remotion=1;; --araclar) araclar=1;; --claude-md) claude_md=1;; --claude-md-kaldir) claude_md_kaldir=1;; --hooks) hooks=1;; --guncelle-kancasi) guncelle_kancasi=1;; --guncelle-kancasi-kaldir) guncelle_kancasi_kaldir=1;; --hepsi) bag=1; skills=1; bin=1; mcp=1; remotion=1; araclar=1; claude_md=1; hooks=1; guncelle_kancasi=1;; *) kullanim; exit 2;; esac
 done
 if (( claude_md && claude_md_kaldir )); then print -u2 "--claude-md ile --claude-md-kaldir birlikte kullanılamaz."; exit 2; fi
 if (( guncelle_kancasi && guncelle_kancasi_kaldir )); then print -u2 "Güncelleme kancası ekleme ve kaldırma birlikte kullanılamaz."; exit 2; fi
@@ -64,10 +64,11 @@ claude_md_duzenle() {
  local hedef="$HOME/.claude/CLAUDE.md" yeni eski
  yeni=$(mktemp) || return 1
  if [[ -f $hedef ]]; then cp -- "$hedef" "$yeni" || return 1; else : > "$yeni"; fi
- python3 - "$yeni" "$repo/claude/CLAUDE.kurgu.md" "$claude_md_kaldir" <<'PYCLAUDE'
+ python3 - "$yeni" "$repo/claude/CLAUDE.kurgu.md" "$claude_md_kaldir" "$repo" <<'PYCLAUDE'
 from pathlib import Path
 import sys
 path, source, remove = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
+repo = sys.argv[4]
 text = path.read_text()
 start, end = '<!-- kurgu-sistemi:basla -->', '<!-- kurgu-sistemi:bitis -->'
 if text.count(start) != text.count(end) or text.count(start) > 1:
@@ -77,7 +78,7 @@ if start in text:
     if b <= a: raise SystemExit('Claude kural işaretleri ters; dosya değiştirilmedi.')
     text = (text[:a].rstrip() + '\n' + text[b:].lstrip()).strip()
 if not remove:
-    text = (text.rstrip() + '\n\n' + source.read_text().strip()).strip()
+    text = (text.rstrip() + '\n\n' + source.read_text().replace('{{REPO}}', repo).strip()).strip()
 path.write_text(text + '\n' if text else '')
 PYCLAUDE
  local durum=$?
@@ -156,6 +157,10 @@ if (( skills )); then
  while IFS='|' read -r _ ad kaynak _; do
   ad=${${ad## }%% }; kaynak=${${kaynak## }%% }
   [[ $kaynak == skills/* || $kaynak == vendor/* ]] || continue
+  if [[ $ad == bitirme-kocu || $ad == fikir-bankasi ]] && (( ! kisisel_skills )) && [[ -z ${BEYIN_KASASI:-} || ! -d $BEYIN_KASASI ]]; then
+   print "$ad: atlandı (kişisel kasa skill'i)"
+   continue
+  fi
   bagla "$repo/$kaynak" "$HOME/.claude/skills/$ad" "$HOME/.claude/skills-yedek"
  done < "$repo/skills/HARITA.md"
 fi
@@ -165,7 +170,7 @@ if (( bin || mcp )); then
   print "FilmCraft kontrol anahtarı oluştur: $anahtar"
   if (( ! kuru )); then
    (umask 077; mkdir -p -- "${anahtar:h}"; openssl rand -hex 32 > "$anahtar") || exit 1
-   chmod 600 -- "$anahtar" || exit 1
+   chmod 600 "$anahtar" || exit 1
   fi
  fi
 fi
@@ -175,7 +180,7 @@ if (( bin || mcp )); then
   print "PhotoCraft kontrol anahtarı oluştur: $photo_anahtar"
   if (( ! kuru )); then
    (umask 077; mkdir -p -- "${photo_anahtar:h}"; openssl rand -hex 32 > "$photo_anahtar") || exit 1
-   chmod 600 -- "$photo_anahtar" || exit 1
+   chmod 600 "$photo_anahtar" || exit 1
   fi
  fi
 fi
@@ -186,11 +191,14 @@ if (( bin || mcp )); then
    filmcraft) uygulama=FilmCraft;; effectcraft) uygulama=EffectCraft;; soundcraft) uygulama=SoundCraft;;
    vectorcraft) uygulama=VectorCraft;; pdfcraft) uygulama=PdfCraft;; photocraft) uygulama=PhotoCraft;;
   esac
+  hedef_cli="$HOME/.local/bin/$ad-cli"
   kaynak="/Applications/$uygulama.app/Contents/MacOS/$ad-cli"
-  if [[ -x $kaynak ]]; then
-   bagla "$kaynak" "$HOME/.local/bin/$ad-cli" "$HOME/.local/bin-yedek"
-  elif [[ ! -x "$HOME/.local/bin/$ad-cli" ]]; then
-   print -u2 "Uyarı: $uygulama CLI bulunamadı; uygulama paketini veya resmî CLI dağıtımını kurun."
+  if [[ -x $hedef_cli ]]; then
+   :
+  elif [[ -x $kaynak ]]; then
+   bagla "$kaynak" "$hedef_cli" "$HOME/.local/bin-yedek"
+  else
+   print -u2 "$ad-cli yok: ArtCraft Launcher'dan $uygulama'i kurun"
   fi
  done
 fi
@@ -207,17 +215,17 @@ if (( mcp )); then
    run claude mcp add --scope user "$ad" -- "$@"
   fi
  }
- mcp_ekle filmcraft "$HOME/.local/bin/filmcraft-kopru" mcp --bridge 127.0.0.1:9876
- mcp_ekle filmcraft-headless "$HOME/.local/bin/filmcraft-cli" mcp
- mcp_ekle effectcraft "$HOME/.local/bin/effectcraft-cli" mcp --bridge 9877
- mcp_ekle effectcraft-headless "$HOME/.local/bin/effectcraft-cli" mcp --autosave
- mcp_ekle soundcraft "$HOME/.local/bin/soundcraft-cli" mcp --connect 7801
- mcp_ekle soundcraft-headless "$HOME/.local/bin/soundcraft-cli" mcp
- mcp_ekle vectorcraft "$HOME/.local/bin/vectorcraft-cli" mcp --connect 127.0.0.1:7979
- mcp_ekle vectorcraft-headless "$HOME/.local/bin/vectorcraft-cli" mcp --headless
- mcp_ekle pdfcraft "$HOME/.local/bin/pdfcraft-cli" mcp
- mcp_ekle photocraft "$HOME/.local/bin/photocraft-cli" mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"
- mcp_ekle photocraft-headless "$HOME/.local/bin/photocraft-cli" mcp
+ [[ -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft "$HOME/.local/bin/filmcraft-kopru" mcp --bridge 127.0.0.1:9876; }
+ [[ -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft-headless "$HOME/.local/bin/filmcraft-cli" mcp; }
+ [[ -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft "$HOME/.local/bin/effectcraft-cli" mcp --bridge 9877; }
+ [[ -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft-headless "$HOME/.local/bin/effectcraft-cli" mcp --autosave; }
+ [[ -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft "$HOME/.local/bin/soundcraft-cli" mcp --connect 7801; }
+ [[ -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft-headless "$HOME/.local/bin/soundcraft-cli" mcp; }
+ [[ -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft "$HOME/.local/bin/vectorcraft-cli" mcp --connect 127.0.0.1:7979; }
+ [[ -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft-headless "$HOME/.local/bin/vectorcraft-cli" mcp --headless; }
+ [[ -x "$HOME/.local/bin/pdfcraft-cli" ]] && { mcp_ekle pdfcraft "$HOME/.local/bin/pdfcraft-cli" mcp; }
+ [[ -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft "$HOME/.local/bin/photocraft-cli" mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"; }
+ [[ -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft-headless "$HOME/.local/bin/photocraft-cli" mcp; }
 else
  print 'MCP isteğe bağlı: --mcp veya --hepsi ile claude mcp add çalışır.'
 fi
@@ -249,11 +257,12 @@ if (( araclar )); then
    if (( ! kuru )); then cp -p -- "$hedef" "$yedek" || exit 1; fi
   fi
   print "Sarmalayıcı: $hedef → $yol"
-  if (( ! kuru )); then mkdir -p -- "${hedef:h}"; print -r -- "$icerik" > "$hedef"; chmod +x -- "$hedef"; fi
+  if (( ! kuru )); then mkdir -p -- "${hedef:h}"; print -r -- "$icerik" > "$hedef"; chmod +x "$hedef"; fi
  done
  print 'Ağır modeller için ayrıca --modeller kullanın.'
 fi
 if (( remotion )); then print 'Remotion: npm ci'; (( kuru )) || (cd "$repo/remotion" && npm ci); fi
+if (( bag || kuru )); then
 print '\nBağımlılık raporu:'
 for komut in ffmpeg whisper-cli node python3 uv ollama agy codex filmcraft-cli edge-tts auto-editor gh; do
  if (( $+commands[$komut] )); then surum=$("$komut" --version 2>&1 | head -1); print "VAR $komut: $surum"; else print "YOK $komut"; fi
@@ -262,9 +271,16 @@ done
 if (( $+commands[ollama] )); then ollama list 2>/dev/null | head -4; fi
 print 'Node uyumluluğu: remotion/NODE_SURUMU.md (22.23.3 ve 24.22.0 doğrulanmış).'
 
+fi
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) print -u2 'UYARI: ~/.local/bin PATH içinde değil. ~/.zshrc dosyanıza şu satırı ekleyin: export PATH="$HOME/.local/bin:$PATH"' ;; esac
 print '\nELLE YAPILACAKLAR (ayrıntı: docs/kurulum.md):'
-[[ -d /Applications/FilmCraft.app && -x "$HOME/.local/bin/filmcraft-cli" ]] || print -r -- '- FilmCraft.app ve filmcraft-cli: resmî kaynaktan kurun.'
+for ad in filmcraft effectcraft soundcraft vectorcraft pdfcraft photocraft; do
+ case "$ad" in
+  filmcraft) uygulama=FilmCraft;; effectcraft) uygulama=EffectCraft;; soundcraft) uygulama=SoundCraft;;
+  vectorcraft) uygulama=VectorCraft;; pdfcraft) uygulama=PdfCraft;; photocraft) uygulama=PhotoCraft;;
+ esac
+ [[ -x "$HOME/.local/bin/$ad-cli" || -x "/Applications/$uygulama.app/Contents/MacOS/$ad-cli" ]] || print -r -- "- $uygulama: ArtCraft Launcher'dan kurun ($ad-cli eksik)."
+done
 (( $+commands[agy] )) || print -r -- '- agy: Antigravity uygulamasında CLI’yı etkinleştirip hesabınızla etkileşimli giriş yapın.'
 print -r -- '- Gemini: ağ ve kota kullanan kısa doğrulamayı elle `gemini-run test` ile yapın.'
 [[ -f "$HOME/.codex/auth.json" ]] || print -r -- '- Codex: codex login ile giriş yapın.'

@@ -53,7 +53,12 @@ ayar_degeri=${(P)ayar:-}
 model_hatasi_sayisi=0
 limit_sayisi=0
 
+if ! command -v codex >/dev/null 2>&1; then
+  print -u2 'codex kurulu değil: brew install codex (ya da npm i -g @openai/codex), sonra codex login'
+  exit 127
+fi
 log="$HOME/.codex/codex-run-kullanim.csv"
+mkdir -p "${log:h}" || exit 1
 [[ -f "$log" ]] || print 'zaman,tur,model,efor,sure_sn,sonuc' > "$log"
 
 for model in $zincir; do
