@@ -13,7 +13,7 @@ description: "Video kurgu, kesme, renk, ses, altyazı, grafik veya FilmCraft ge�
 
 ## Ekipteki yer
 
-Gemini, `gemini-run video -d klasör` ile ham çekimi izler ve en iyi anları zaman kodlarıyla verir. Claude kurgu planını yapar. FilmCraft kesme, renk, ses, altyazı ve basit grafikleri işler. Remotion, `src/Reels07.tsx` ev stili ve `src/marka.ts` ile marka grafikleri, kelime kelime altyazı ve logo açılışını üretir. Teslim `.fcproj` dosyasıdır; onaydan sonra 4K çıktı alınır.
+Gemini, `gemini-run video -d klasör` ile ham çekimi izler ve en iyi anları zaman kodlarıyla verir. Claude onaylı kurgu planını ve FilmCraft adım dosyasını yazar; Codex CLI ile uygular. Aynı kural EffectCraft, SoundCraft, VectorCraft, PdfCraft, PhotoCraft ve ArtCraft Launcher ile açılan diğer Craft uygulamalarında da geçerlidir; kullanıcı canlı izlemek isterse Claude canlı MCP kullanır. FilmCraft kesme, renk, ses, altyazı ve basit grafikleri işler. Remotion, `src/Reels07.tsx` ev stili ve `src/marka.ts` ile marka grafikleri, kelime kelime altyazı ve logo açılışını üretir. Teslim `.fcproj` dosyasıdır; onaydan sonra 4K çıktı alınır.
 
 ## Remotion proje yolu
 
@@ -23,6 +23,7 @@ Gemini, `gemini-run video -d klasör` ile ham çekimi izler ve en iyi anları za
 
 - **Penceresiz:** `.mcp.json` içindeki `filmcraft-headless` (`filmcraft-cli mcp`) otomatik işler için.
 - **Canlı:** Önce `filmcraft-ac [proje.fcproj]` ile uygulamayı anahtarlı olarak 9876 portunda aç; MCP `filmcraft` kaydı `filmcraft-kopru mcp --bridge 127.0.0.1:9876` çalıştırır. FilmCraft 0.13+ canlı kontrol için uygulama ve CLI tarafında aynı `FILMCRAFT_CONTROL_TOKEN` anahtarını zorunlu kılar. Anahtar `~/.config/filmcraft/control-token` içinde izin 600 ile kalır; bu herkese açık depoya veya kasaya asla yazılmaz.
+- Tercih edilen CLI yolu `filmcraft-cli run adimlar.jsonl`; her satır `{"id":"komut","params":{...}}`. Eski MCP yardımcı yolu da vardır.
 - Satır satır adım dosyası için `python3 -I araclar/filmcraft-mcp.py ~/.local/bin/filmcraft-cli adimlar.txt`; her satır `araç_adı {json}`. Bu yardımcı penceresiz MCP açar. Komut ve parametrelerin tam kaynağı `araclar/filmcraft-komutlar.txt`.
 
 ## Test edilmiş sıra

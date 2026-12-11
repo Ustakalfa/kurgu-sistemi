@@ -1,0 +1,2 @@
+session.new {"name":"Ornek miks","sample_rate":48000,"bit_depth":24}
+session.inspect {"detail":"full"}

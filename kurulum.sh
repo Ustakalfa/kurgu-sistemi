@@ -265,7 +265,8 @@ print 'Node uyumluluğu: remotion/NODE_SURUMU.md (22.23.3 ve 24.22.0 doğrulanm�
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) print -u2 'UYARI: ~/.local/bin PATH içinde değil. ~/.zshrc dosyanıza şu satırı ekleyin: export PATH="$HOME/.local/bin:$PATH"' ;; esac
 print '\nELLE YAPILACAKLAR (ayrıntı: docs/kurulum.md):'
 [[ -d /Applications/FilmCraft.app && -x "$HOME/.local/bin/filmcraft-cli" ]] || print -r -- '- FilmCraft.app ve filmcraft-cli: resmî kaynaktan kurun.'
-(( $+commands[agy] )) || print -r -- '- agy: kurup hesabınızla giriş yapın.'
+(( $+commands[agy] )) || print -r -- '- agy: Antigravity uygulamasında CLI’yı etkinleştirip hesabınızla etkileşimli giriş yapın.'
+print -r -- '- Gemini: ağ ve kota kullanan kısa doğrulamayı elle `gemini-run test` ile yapın.'
 [[ -f "$HOME/.codex/auth.json" ]] || print -r -- '- Codex: codex login ile giriş yapın.'
 [[ -d "$HOME/.claude" ]] || print -r -- '- Claude: resmî giriş akışını tamamlayın.'
 print -r -- '- Sony LUT: resmî LUT dosyasını edinip FilmCraft içinde tanıtın.'

@@ -51,6 +51,7 @@ ayar="CODEX_ZINCIR_${(U)tur}"
 ayar_degeri=${(P)ayar:-}
 [[ -n $ayar_degeri ]] && zincir=(${=ayar_degeri})
 model_hatasi_sayisi=0
+limit_sayisi=0
 
 log="$HOME/.codex/codex-run-kullanim.csv"
 [[ -f "$log" ]] || print 'zaman,tur,model,efor,sure_sn,sonuc' > "$log"
@@ -75,10 +76,15 @@ for model in $zincir; do
   if [[ "$sonuc" == "ok" ]]; then
     cat "$out"; rm -f "$out" "$err"; exit 0
   fi
+  [[ "$sonuc" == "limit" ]] && ((limit_sayisi++))
   grep -qiE "model.*(not found|unsupported|unavailable|does not exist|bulunamadı|desteklenmiyor)|unknown model" "$err" && ((model_hatasi_sayisi++))
   print -u2 "codex-run: $model -> $sonuc, sıradaki modele geçiliyor"
   rm -f "$out" "$err"
 done
+if (( limit_sayisi == ${#zincir} )); then
+  print -u2 'CODEX LİMİTTE: metin işi için gemini-run kullanılabilir; Craft/uygulama işini Claude ancak kullanıcı onayıyla devralır.'
+  exit 75
+fi
 if (( model_hatasi_sayisi == ${#zincir} )); then
   print -u2 'codex-run: modeller bulunamadı; Codex varsayılan modeli son kez deneniyor.'
   codex exec -c "model_reasoning_effort=\"$efor\"" -s "$sandbox" --skip-git-repo-check "$prompt" && exit 0

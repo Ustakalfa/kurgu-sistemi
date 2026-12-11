@@ -5,7 +5,7 @@ description: "Video kurgu işinde ya da Codex, Gemini veya yerel modele iş devr
 
 # Kurgu ekibi
 
-Claude rota, yaratıcı karar ve denetim sahibidir. Codex uygulama işçisidir; Gemini videoyu izler; yerel model düşük riskli metni temizler. FilmCraft canlı MCP işlemlerini Claude yapar; doğrulanmış penceresiz adım dosyasını Codex çalıştırabilir.
+Claude yalnız rota, kısa brief, kullanıcı iletişimi ve yaratıcı son karar sahibidir; büyük kaynakları Gemini veya Haiku özetler. Codex bütün uygulama, yazma ve web araştırmasını yapar. Gemini her videoyu izler, uzun belgeyi sindirir ve teslimi ilk tarar; web araştırması yapmaz. Yerel katman mekanik işi üstlenir. Claude onaylı planı ve bütün Craft ailesinin adım dosyasını yazar; Codex penceresiz CLI ile uygular. Kullanıcı canlı izlemek isterse Claude canlı MCP kullanır. Komut ve biçimler [Craft ailesi rehberindedir](../../docs/craft-ailesi.md).
 
 ## Codex'e brief ve devir
 
@@ -26,7 +26,7 @@ gemini-run video 'Zaman kodlu en iyi anları, ekrandaki yazıları ve ses sorunl
 cat döküm.txt | yerel-run temizle - > döküm-temiz.txt
 ```
 
-Gemini için de Claude Code Bash `run_in_background` ile tek komut başlat; bitişi bekle. Yerel modele yaratıcı metin veya müşteri metni yazdırma. Çıktıları Claude doğrular.
+`gemini-run belge`, uzun belge/PDF/transkript; `taslak`, senaryo/kanca/açıklama; `denetim`, teslim ilk taraması içindir. Uzun işten önce `gemini-run test` çalıştır. Konu başına tek uzun Gemini işi aç; web aramasını Codex'e ver. Zincir tükenirse video dışı işler varsayılan olarak `codex-run ana`ya geçer ve `codex-yedek` kaydı yazılır. Video türü yedeklenmez. Her devri tek arka plan komutuyla başlat, yoklama yapmadan bitişi bekle.
 
 ## İş sırası
 
@@ -35,8 +35,8 @@ Gemini için de Claude Code Bash `run_in_background` ile tek komut başlat; biti
 | `yeni-is` | Claude brief ve klasör |
 | `cekim-kontrol` | Codex uygulama, Claude rapor denetimi |
 | `gemini-run video` | Gemini izler, Claude bulguyu okur |
-| Kurgu planı | Claude; önce `kurgu-ustasi` ve Kurgu Dersleri |
-| FilmCraft | Claude MCP canlı mod; toplu penceresiz adımlar Codex'e verilebilir |
+| Kurgu planı | Claude anlam haritası + kesit listesi; kullanıcı onayı zorunlu |
+| Craft ailesi (Film, Effect, Sound, Vector, Pdf, Photo ve Launcher ile açılan diğerleri) | Claude plan/adım dosyası yazar; Codex CLI uygular; kullanıcı canlı izlerse Claude MCP |
 | Renk | Claude MCP; her videoda zorunlu |
 | Remotion marka katmanı | Codex; mevcut tasarım ve 4K |
 | `.fcproj` teslim | Claude kaydeder, uygulamada açık bırakır; export yok |
@@ -48,7 +48,7 @@ Gemini için de Claude Code Bash `run_in_background` ile tek komut başlat; biti
 
 Logu, gerçek dosyaları ve `collecting-worker-results` skill'ini incele. Türkçe karakter, boş dosya/yol, zaman kodu, 4K sekans, renk öncesi/sonrası ve `.fcproj` teslimini kontrol et. Düzeltmeyi aynı işçiye net brief ile geri ver. Teslimden önce `checking-delivery` uygula; kullanıcıya sonucu sormadan göster.
 
-`codex-run` yoksa veya hata verirse kullanıcıya bildirip uygulamayı Claude tamamlar. `gemini-run`/`agy` yoksa video izlemenin yapılamadığını açıkça bildir; izlenmiş gibi karar verme, kurulumu veya kullanıcıdan zaman kodlu gözlem almayı iste. `yerel-run`/Ollama yoksa kısa metin işini Claude denetiminde başka uygun araçla yap. FilmCraft yoksa `.fcproj` teslimi yapılamadığını bildir; komut ya da parametre uydurma. Görsel için `codex-img` tek üretimdir; varyantları yerelde türet, logo/görseli kodla çizme.
+`codex-run` zinciri tümüyle limitteyse (çıkış 75) metin/analiz/okuma Gemini'ye geçebilir. Craft MCP/CLI ve kod/adım uygulamasını Claude ancak kullanıcıya haber verip onay aldıktan sonra devralır. Diğer hatalarda sonucu incele; sessiz devralma yapma. `gemini-run`/`agy` yoksa video izlemenin yapılamadığını açıkça bildir ve izlenmiş gibi karar verme. FilmCraft yoksa `.fcproj` teslimi yapılamadığını bildir. Görsel için `codex-img` tek üretimdir; varyantları yerelde türet, logo/görseli kodla çizme. Codex en çok iki kol, Gemini tek uzun iş, görsel tek kol kullanır; ağır yerel işler sırayla çalışır.
 
 ## Araç ve teslim devri
 

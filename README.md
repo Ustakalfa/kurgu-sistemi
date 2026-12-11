@@ -4,7 +4,7 @@
 git clone --recursive https://github.com/Ustakalfa/kurgu-sistemi.git ~/github-repolar/kurgu-sistemi && cd ~/github-repolar/kurgu-sistemi && ./kur-yeni-mac.sh
 ```
 
-[Ajanlar ve modeller](docs/ajanlar-ve-modeller.md) · [A–Z kurulum](docs/kurulum.md). Mevcut sahibin makinesinde `--claude-md` çalıştırmadan önce kuru farkı inceleyin.
+[Ajanlar ve modeller](docs/ajanlar-ve-modeller.md) · [Bilgi tabanı dizini](docs/bilgi-tabani/README.md) · [A–Z kurulum](docs/kurulum.md). Mevcut sahibin makinesinde `--claude-md` çalıştırmadan önce kuru farkı inceleyin.
 
 # Kurgu Sistemi
 
@@ -107,16 +107,15 @@ kurgu akis
 cekim-kontrol "$HOME/Movies/Isler/<YYYY-AA-GG>_ornek_tanitim/01-ham" --hizli
 ```
 
-## Nasıl çalışır: Claude kaptan, Codex işçi, Gemini göz
+## Ajanlar ve modeller
 
-1. Claude briefi okur, planı kurar, karar verir ve kalite kapılarını denetler.
-2. Gemini (`gemini-run video`) ham videoyu izler; klip ve zaman kodlu bulguları Claude'a verir.
-3. Codex Remotion kodu, betik, toplu iş, belge ve görsel üretir; gerektiğinde verilen penceresiz FilmCraft adım dosyasını yürütür.
-4. Yerel model (`yerel-run`) dökümü temizler ve yardımcı etiketler üretir; sonucu Claude denetler.
-5. Ürün ve 3D işlerinde Blender canlı köprüsü adımları açık pencerede yürütür; `blender-render` ayrı onaydan sonra çalışır.
-6. Claude FilmCraft MCP ile kurgu ve renk düzenlemesini bizzat yürütür; kritik kareleri MCP aracı `render_frame` ile kontrol eder.
-7. Sekans baştan 4K kurulur; her videoda renk yapılır ve `.fcproj` dosyası `04-kurgu/` altında kaydedilir.
-8. Kullanıcı açıkça “al” demeden export yapılmaz; onaylı 4K çıktı `06-teslim/` içine alınır.
+1. İş en ucuz yeterli katmana gider: Yerel → Gemini/Codex → Claude.
+2. Gemini videonun tamamını izler; uzun belge/PDF/transkripti sindirir, taslak ve teslim ilk taramasını yapar. Web araştırması yapmaz.
+3. Claude yalnız kısa brief, anlam haritası, kesit listesi, kullanıcı iletişimi ve marka/strateji son kararını tutar; büyük kaynağı Gemini/Haiku özetinden okur.
+4. Kullanıcı planı onayladıktan sonra Codex kodu, belgeyi, grafiği ve penceresiz FilmCraft adım dosyasını uygular. Kullanıcı canlı izlemek isterse Claude MCP kullanır.
+5. Codex en çok iki kol, Gemini tek uzun iş, görsel tek kol kullanır; ağır yerel üretimler sırayla yürür.
+6. Gemini limitinde video dışı iş Codex'e geçer; izlenemeyen video izlenmiş sayılmaz.
+7. Sekans baştan 4K kurulur; tüm video taranır, proje açık bırakılır ve kullanıcı “al” demeden export yapılmaz.
 
 Bu düzenin tam metni [Claude kural bloğunda](claude/CLAUDE.kurgu.md), devir ayrıntıları [kurgu-ekip skill'inde](skills/kurgu-ekip/SKILL.md) bulunur. `./kurulum.sh --guncelle-kancasi` Claude Code oturum açılışına sessiz güncelleme ekler. `./kurulum.sh --claude-md` bloğu `~/.claude/CLAUDE.md` içine ekler veya günceller; `--claude-md-kaldir` yalnız işaretli bloğu kaldırır; `--hooks` kurulu hookify eklentisi varsa yerel video hattı kuralını bağlar. [Denetim raporu](docs/denetim-raporu.md) düzeltmelerin kaydını tutar.
 

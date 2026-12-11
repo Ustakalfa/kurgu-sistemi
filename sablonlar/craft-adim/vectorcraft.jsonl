@@ -1,0 +1,2 @@
+{"command":"file.new","params":{"width":3840,"height":2160,"backgroundContents":"transparent"}}
+{"command":"shape.rectangle","params":{"x":100,"y":100,"width":600,"height":300,"radius":30}}

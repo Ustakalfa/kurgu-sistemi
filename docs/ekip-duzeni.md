@@ -2,7 +2,7 @@
 
 ## Genel Claude kuralı ve kurgu-ekip
 
-[Claude kural bloğu](../claude/CLAUDE.kurgu.md), Claude'u plan, karar ve denetimden sorumlu ana beyin olarak tanımlar. Claude FilmCraft MCP ile canlı kurgu ve renk düzenlemesini bizzat yürütür. Codex Remotion kodu, betik, toplu iş, belge ve görsel üretir; yalnız verilmiş penceresiz FilmCraft adım dosyasını yürütebilir. Gemini videoyu izleyip zaman kodlu bulgu sağlar; yerel model dökümü temizler. [kurgu-ekip skill'i](../skills/kurgu-ekip/SKILL.md) iş devri, model seçimi ve sonuç denetimini ayrıntılandırır.
+[Claude kural bloğu](../claude/CLAUDE.kurgu.md), Claude'u yalnız karar, kısa brief, kullanıcı iletişimi ve yaratıcı son sözden sorumlu tutar. Büyük dosya/kasa okumasını Gemini veya Haiku özetler. Codex kod, belge, web araştırması, grafik ve Claude tarafından yazılan onaylı Craft ailesi adım dosyalarını CLI ile uygular. Gemini her videoyu izler, uzun kaynakları sindirir ve teslimi ilk tarar; web araması yapmaz. [kurgu-ekip skill'i](../skills/kurgu-ekip/SKILL.md) devri ayrıntılandırır.
 
 `./kurulum.sh --claude-md`, işaretli bloğu kullanıcının `~/.claude/CLAUDE.md` dosyasına ekler veya günceller; diğer içeriği korur ve değişiklik öncesi yedek alır. `./kurulum.sh --claude-md-kaldir` yalnız bu bloğu kaldırır. `--kuru` ile hedef farkı önce görülebilir; `--hepsi` eklemeyi de seçer. `--hooks`, hookify kuruluysa depo içindeki yerel kuralı bağlar.
 
@@ -28,14 +28,16 @@ Kaptan işi parçalara ayırır, kaynakları korur, kalite kapılarını izler v
 
 | Tür | Zincir |
 |---|---|
-| hizli | gemini-3.8-flash-low → gemini-3.8-flash-medium |
-| orta | gemini-3.8-flash-medium → gemini-3.8-flash-high |
-| derin | gemini-3.8-flash-high → claude-opus-4-6-thinking |
-| video | gemini-3.8-flash-medium → gemini-3.8-flash-high |
+| hizli | gemini-4-hydrogen-low → gemini-4-hydrogen-medium |
+| orta / belge / taslak | gemini-4-hydrogen-medium → gemini-4-hydrogen-high |
+| derin / denetim | gemini-4-hydrogen-high → claude-opus-4-6-thinking |
+| video | gemini-4-hydrogen-medium → gemini-4-hydrogen-high |
 | claude | claude-sonnet-4-6 → claude-opus-4-6-thinking |
 | opus | claude-opus-4-6-thinking → claude-sonnet-4-6 |
 
 `-d klasör` çalışma dizinini değiştirir. Kayıt `~/.gemini/gemini-run-kullanim.csv` dosyasındadır.
+
+Uzun işten önce `gemini-run test` kullanılır. Aynı anda tek uzun Gemini işi çalışır. Zincir tükenirse video dışı iş Codex'e geçer; video açık hata verir. Codex en çok `ana` ve `ana2` olmak üzere iki kol kullanır; görsel ve ağır yerel üretimler tek koldur.
 
 ## Yerel türler
 
@@ -70,7 +72,7 @@ Haiku okuyucu adı verilen ayrı çalıştırılabilir araç bu depodaki `bin/` 
 
 | Rol | Yasak sınır |
 |---|---|
-| Kaptan | kullanıcı onayı olmadan nihai 4K teslim |
+| Claude | büyük kaynakları doğrudan okuma; kullanıcı onayı olmadan nihai 4K teslim |
 | İnceleme işçisi | kaynak dosyayı değiştirme |
 | Video modeli | zaman kodu olmadan kesin kalite hükmü |
 | Yerel model | kurgu zaman çizelgesine doğrudan yazma |
@@ -87,3 +89,9 @@ Her işçi “ne okudu, ne üretti, ne doğrulanmadı, hangi dosyaya dokundu, so
 
 Göreve başlamadan dosya sahipliği ilan edilir. Başka bir işçinin düzenlediği dosya yeniden biçimlendirilmez. Ortak sonuç gerekiyorsa işçiler ayrı kanıt üretir, tek kaptan nihai dosyaya uygular.
 
+
+## Craft adım dosyası ve limit devri
+
+Claude onaylı planı ve FilmCraft, EffectCraft, SoundCraft, VectorCraft, PdfCraft, PhotoCraft ile ArtCraft Launcher üzerinden açılan diğer Craft uygulamalarının adım dosyasını yazar. Codex CLI ile uygular; kullanıcı canlı izlemek isterse Claude canlı MCP kullanır. Biçimler ve örnekler [Craft ailesi rehberindedir](craft-ailesi.md).
+
+Gemini zinciri limitteyse video dışı iş Codex’e geçer. Codex zincirinin tamamı limit/kota yüzünden biterse `codex-run` 75 döner: metin, analiz ve okuma Gemini’ye geçebilir. Craft MCP/CLI, kod ve adım uygulamasını Claude ancak kullanıcıya haber verip onay aldıktan sonra devralır. Diğer hatalar ayrı incelenir.

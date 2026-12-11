@@ -4,6 +4,13 @@ Tarihler değişikliğin uygulandığı andır; commit tarihleriyle eşleşmeyeb
 
 ---
 
+## 2026-12-11 — Yeni iş bölümü, Gemini yedeği ve kurgu kapıları
+
+- Claude karar ve kısa brief hattına çekildi; büyük okuma/görme Gemini veya Haiku'ya, uygulama ve bütün yazma Codex'e verildi.
+- `gemini-run` zincirleri güncellendi; `belge`, `denetim`, `taslak`, `test` türleri ile video dışı Codex yedeği eklendi.
+- Kurgu kuralları 4K, tam tarama, kanca, stabilizasyon, renk/ışık, ses, kapak, FilmCraft plan onayı ve export onayıyla sıkılaştırıldı.
+- A kolunun bilgi tabanı taşıması bu kayıtta anıldı; bu çalışma `docs/bilgi-tabani/` içeriğine dokunmadan yalnız README bağlantısını ekledi.
+
 ## 2026-11-10 — Taktik kütüphanesi, efekt kataloğu ve kanca aracı
 
 - **Yeni belgeler:** [Kurgu Taktikleri Kütüphanesi](Kurgu%20Taktikleri%20Kütüphanesi.md) (amaç tablosu, 43 taktik kartı, konuşan kafa kaba kurgu hattı, altyazı stili kuralları, çelişki notları) ve [Kurgu Efekt Kataloğu](Kurgu%20Efekt%20Kataloğu.md) (efektler, örnek kullanımları, araçları, ağırlıkları).

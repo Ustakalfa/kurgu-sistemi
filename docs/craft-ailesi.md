@@ -122,3 +122,18 @@ Güncel araç seçimi ve kalite kapıları: [sinema-kalitesi matrisi](../skills/
 | PhotoCraft | `photocraft-cli` | `photocraft`, `photocraft-headless` | 7878 | Katmanlı kapak ve görsel |
 
 `./kurulum.sh --mcp` bu kayıtları kullanıcı kapsamına ekler; var olan kayıtları korur. CLI uygulama paketinde yoksa uyarır. FilmCraft için `filmcraft-ac`; diğer canlı uygulamalar için `craft-ac` kullanılır. PhotoCraft canlı köprüsü yerel kontrol anahtarı dosyasını okur. EffectCraft canlı `--bridge 9877`, başsız `--autosave`; SoundCraft canlı `--connect 7801`; VectorCraft canlı `--connect 127.0.0.1:7979`, başsız `--headless`; PdfCraft `mcp [--root DIR]`; PhotoCraft canlı `--bridge 127.0.0.1:7878 --control-token-file <dosya>` ve başsız `mcp` biçimindedir.
+
+## Adım dosyası ile uygulama
+
+Claude, kullanıcı tarafından onaylanmış planı ve adım dosyasını yazar. Codex aşağıdaki CLI komutlarıyla uygular; kullanıcı canlı izlemek isterse Claude canlı MCP kullanır. ArtCraft Launcher ile açılan diğer Craft uygulamalarında da aynı görev paylaşımı geçerlidir; komut ve dosya biçimi o uygulamanın `--help` çıktısından doğrulanır. Aşağıdaki örneklerdeki komut kimlikleri bu depodaki kayıtlı tarif/rehberlerden alınmıştır; bu güncellemede gerçek Craft çağrısı yapılmadı. Parametre şemasını uygulamadan önce güncel katalogla doğrulayın.
+
+| Uygulama | Komut | Dosya biçimi ve 2–3 satırlık örnek | Doğrulama | Yazar / çalıştırır |
+|---|---|---|---|---|
+| FilmCraft | `filmcraft-cli run sablonlar/craft-adim/filmcraft.jsonl` | JSONL: `{"id":"file.newProject","params":{"name":"Ornek kurgu"}}` ardından `file.newSequence`; [örnek](../sablonlar/craft-adim/filmcraft.jsonl) | `render --seconds S --out kare.png` veya MCP `render_frame` | Claude / Codex |
+| EffectCraft | `effectcraft-cli --empty run --commands sablonlar/craft-adim/effectcraft.jsonl --save-as proje.ecproj` | JSONL: `{"command":"file.newProject","params":{}}` ardından `comp.new`; [örnek](../sablonlar/craft-adim/effectcraft.jsonl) | `render-frame --comp Ana --time 1 --out kare.png` | Claude / Codex |
+| SoundCraft | `soundcraft-cli script sablonlar/craft-adim/soundcraft.txt --save miks.scraft` | Satır başına `ID JSON`: `session.new {"name":"Ornek miks"}` ardından `session.inspect`; [örnek](../sablonlar/craft-adim/soundcraft.txt) | `--inspect`, bounce sonrası dinleme/ölçüm | Claude / Codex |
+| VectorCraft | `vectorcraft-cli run --commands sablonlar/craft-adim/vectorcraft.jsonl --export onizleme.png` | JSONL: `{"command":"file.new","params":{...}}` ardından `shape.rectangle`; [örnek](../sablonlar/craft-adim/vectorcraft.jsonl) | PNG/SVG önizleme; canlı MCP `render_preview` | Claude / Codex |
+| PdfCraft | `pdfcraft-cli run --script sablonlar/craft-adim/pdfcraft.json --report` | JSON dizisi: `[{"tool":"doc_open","args":{"path":"ornek.pdf"}}]`; [örnek](../sablonlar/craft-adim/pdfcraft.json) | `render --page 1`, `check` | Claude / Codex |
+| PhotoCraft | `photocraft-cli batch --actions sablonlar/craft-adim/photocraft-actions.json --in giris --out cikis` veya `run` | JSON eylem listesi: `["image.imageSize",{"width":1280,"height":720}]`; tek dosyada sıralı `--params`/`--cmd` ve `--out`; [batch](../sablonlar/craft-adim/photocraft-actions.json), [run](../sablonlar/craft-adim/photocraft-run.sh) | `info`, çıktı PNG önizlemesi | Claude / Codex |
+
+Örneklerdeki girişler yer tutucudur. PhotoCraft `run` dosya değil komut sırası kullanır; `batch` klasöre eylem listesi uygular. PdfCraft'ın `run --script` yolu vardır. Bu dosyalar çalıştırılmak için değil, onaylı plana göre uyarlanmak için başlangıçtır.

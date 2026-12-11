@@ -4,26 +4,34 @@ typeset -A _model_ortam
 for _ad in ${(k)parameters[(I)(CODEX_*|GEMINI_*|YEREL_*)]}; do _model_ortam[$_ad]=${(P)_ad}; done
 [[ -f "$HOME/.config/kurgu-sistemi/modeller.env" ]] && source "$HOME/.config/kurgu-sistemi/modeller.env"
 for _ad in ${(k)_model_ortam}; do typeset -g "$_ad=${_model_ortam[$_ad]}"; done
-# gemini-run <tür> "prompt" [-d klasör]
+# gemini-run <tür> "prompt" [-d klasör] | gemini-run test
 emulate -L zsh
 set -u
 
 kullanim() {
-  print -u2 'Kullanım: gemini-run <hizli|orta|derin|video|claude|opus> "prompt" [-d klasör]'
+  print -u2 'Kullanım: gemini-run <hizli|orta|derin|video|belge|denetim|taslak|claude|opus> "prompt" [-d klasör] | gemini-run test'
 }
 
 tur="${1:-}"
-prompt="${2:-}"
+test_modu=0
+if [[ "$tur" == test ]]; then
+  test_modu=1
+  tur=hizli
+  prompt='Yalnızca tamam yaz.'
+  (( $# == 1 )) || { kullanim; exit 2; }
+else
+  prompt="${2:-}"
+fi
 if [[ -z "$prompt" || -z "${prompt//[[:space:]]/}" ]]; then
   kullanim
   exit 2
 fi
 
 case "$tur" in
-  hizli)  zincir=(gemini-3.8-flash-low gemini-3.8-flash-medium) ;;
-  orta)  zincir=(gemini-3.8-flash-medium gemini-3.8-flash-high) ;;
-  derin) zincir=(gemini-3.8-flash-high claude-opus-4-6-thinking) ;;
-  video) zincir=(gemini-3.8-flash-medium gemini-3.8-flash-high) ;;
+  hizli)  zincir=(gemini-4-hydrogen-low gemini-4-hydrogen-medium) ;;
+  orta|belge|taslak) zincir=(gemini-4-hydrogen-medium gemini-4-hydrogen-high) ;;
+  derin|denetim) zincir=(gemini-4-hydrogen-high claude-opus-4-6-thinking) ;;
+  video) zincir=(gemini-4-hydrogen-medium gemini-4-hydrogen-high) ;;
   claude) zincir=(claude-sonnet-4-6 claude-opus-4-6-thinking) ;;
   opus) zincir=(claude-opus-4-6-thinking claude-sonnet-4-6) ;;
   *) kullanim; exit 2 ;;
@@ -33,7 +41,11 @@ ayar="GEMINI_ZINCIR_${(U)tur}"
 ayar_degeri=${(P)ayar:-}
 [[ -n $ayar_degeri ]] && zincir=(${=ayar_degeri})
 
-shift 2
+if (( test_modu )); then
+  set --
+else
+  shift 2
+fi
 if (( $# != 0 )); then
   if (( $# != 2 )) || [[ "$1" != '-d' || -z "$2" ]]; then
     kullanim
@@ -70,6 +82,7 @@ for model in "${zincir[@]}"; do
 
   print "$(date '+%Y-%m-%d %H:%M:%S'),$tur,$model,$sure,$sonuc" >> "$log"
   if [[ "$sonuc" == ok ]]; then
+    (( test_modu )) && print -u2 "gemini-run test: yanıt veren model: $model"
     cat -- "$out"
     rm -f -- "$out" "$err"
     exit 0
@@ -79,9 +92,27 @@ for model in "${zincir[@]}"; do
   rm -f -- "$out" "$err"
 done
 
-if (( model_hatasi_sayisi == ${#zincir} )); then
-  print -u2 'gemini-run: modeller bulunamadı; agy varsayılan modeli son kez deneniyor.'
-  "$HOME/.local/bin/agy" -p "$prompt" --print-timeout 600s && exit 0
+if (( test_modu )); then
+  print -u2 'gemini-run test: hiçbir Gemini modeli yanıt vermedi'
+  exit 1
+fi
+if [[ "$tur" == video ]]; then
+  print -u2 'gemini-run: video izlenemedi, izlenmiş gibi karar verme'
+  exit 1
+fi
+if [[ "${GEMINI_CODEX_YEDEK:-1}" != 0 ]]; then
+  print -u2 "Gemini limitte, Codex'e devredildi"
+  bas=$SECONDS
+  if codex-run ana "$prompt"; then
+    sonuc=ok
+    kod=0
+  else
+    kod=$?
+    sonuc="hata$kod"
+  fi
+  sure=$(( SECONDS - bas ))
+  print "$(date '+%Y-%m-%d %H:%M:%S'),$tur,codex-yedek,$sure,$sonuc" >> "$log"
+  exit $kod
 fi
 print -u2 "gemini-run: zincirdeki bütün modeller başarısız oldu ($tur)"
 exit 1

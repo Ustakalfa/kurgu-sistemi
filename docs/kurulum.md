@@ -100,12 +100,18 @@ codex login
 
 ### 6. Antigravity agy
 
-`gemini-run`, yürütülebilir dosyayı `~/.local/bin/agy` yolunda bekler. Kurulum ve giriş komutu depoda bulunmadığından doğrulanmadı; resmi Antigravity kaynağını kullanın. Son kontrol:
+Antigravity uygulamasını Google'ın resmî sayfasından kurun. Uygulama içinden Antigravity CLI'yı etkinleştirin; uygulamanın kurduğu CLI dizinindeki `agy` Mach-O ikilisini `$HOME/.local/bin/agy` yoluna yerleştirin veya sembolik bağlayın. `gemini-run` yalnız bu sabit yolu kullanır; uygulama paketinin sürüme göre değişebilen iç yolunu betiklere yazmayın.
+
+İlk Google hesabı girişini `agy` komutunu etkileşimli çalıştırarak tamamlayın. Ardından kısa kota ve model sınaması yapın; bu test uzun işe başlamadan önce de kullanılır:
 
 
 ```sh
-~/.local/bin/agy --help
+mkdir -p "$HOME/.local/bin"
+~/.local/bin/agy
+gemini-run test
 ```
+
+`gemini-run test` kısa bir istem gönderir, yanıt veren modeli yazar ve başarıda 0, başarısızlıkta 1 döner. Kurulum betiği bu çağrıyı otomatik yapmaz.
 
 
 ### 7. Ollama
