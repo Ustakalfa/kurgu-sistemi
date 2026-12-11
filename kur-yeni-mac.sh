@@ -55,16 +55,22 @@ fi
 if [[ ! -f "$hedef/kurulum.sh" ]] && (( ! kuru )); then hatalar+=("Kurulum betiği bulunamadı: $hedef"); rapor; exit 1; fi
 adim 'Homebrew paketleri' brew bundle --file "$hedef/Brewfile" || true
 adim 'Sistem kurulumu' "$hedef/kurulum.sh" --hepsi --evet || true
+for node_bin in /opt/homebrew/opt/node@22/bin /usr/local/opt/node@22/bin; do
+ [[ -d "$node_bin" ]] && { export PATH="$node_bin:$PATH"; break; }
+done
 bos=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4+0}')
 if (( kuru )); then yaz 'ADIM: disk alanı >= 30 GB ise modeller';
 elif (( bos >= 30 * 1024 * 1024 )); then adim 'Modeller' "$hedef/kurulum.sh" --modeller --evet || true
 else yaz "ATLANDI: Modeller için 30 GB boş alan yok (${bos} KB)."; fi
 adim 'Doğrulama' env KURGU_DOGRULA_GITSIZ=1 "$hedef/dogrula.sh" || true
-adim 'Sistem durumu' "$hedef/bin/kurgu" durum || true
+durum_komutu="$HOME/.local/bin/kurgu"
+[[ -x "$durum_komutu" ]] || durum_komutu="$hedef/araclar/kurgu/kurgu"
+adim 'Sistem durumu' "$durum_komutu" durum || true
 if (( ! kuru )); then
  if ! command -v codex >/dev/null || ! codex login status >/dev/null 2>&1; then insanlar+=('codex login'); fi
  [[ ! -x "$HOME/.local/bin/agy" ]] && insanlar+=('Antigravity içinde agy girişi')
  for app in FilmCraft EffectCraft SoundCraft VectorCraft PdfCraft PhotoCraft; do [[ -d "/Applications/$app.app" ]] || insanlar+=("ArtCraft Launcher ile $app kurun"); done
+ [[ -f $log ]] && grep -Fq 'MCP kaydı atlandı: claude komutu bulunamadı' "$log" && insanlar+=('MCP kaydı atlandı: claude komutu bulunamadı; Claude Code CLI kurup ./kurulum.sh --mcp --evet çalıştırın')
  insanlar+=('Claude Code’u yeniden başlatın (skill ve MCP kayıtları yeni oturumda yüklenir)')
 fi
 rapor

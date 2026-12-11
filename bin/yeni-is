@@ -34,7 +34,7 @@ esac
 musteri_slug=$(slug_yap "$musteri"); is_slug=$(slug_yap "$is_adi")
 [[ -n $musteri_slug && -n $is_slug ]] || hata 'Müşteri ve iş adı geçerli bir slug üretmelidir.'
 tarih=$(date '+%Y-%m-%d')
-is_kok=${YENI_IS_KOK:-"$HOME/Movies/Isler"}; beyin=${YENI_BEYIN:-"$HOME/Documents/Yeni Beyin"}
+is_kok=${YENI_IS_KOK:-"$HOME/Movies/Isler"}; beyin=${BEYIN_KASASI:-${YENI_BEYIN:-"$HOME/Documents/Yeni Beyin"}}
 is_klasoru="$is_kok/${tarih}_${musteri_slug}_${is_slug}"; wiki="$beyin/wiki"
 proje_sayfasi="$wiki/projeler/$musteri — $is_adi.md"
 [[ ! -e $is_klasoru ]] || hata "İş klasörü zaten var: $is_klasoru"

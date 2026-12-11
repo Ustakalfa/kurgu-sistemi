@@ -34,7 +34,7 @@ Bu belge depodaki çalıştırılabilir araçların sözdizimini kaynak kodundan
 ## gemini-run
 
 - Amaç: agy üzerinden model zinciri çalıştırır.
-- Sözdizimi: `gemini-run <hizli|orta|derin|video|claude|opus> "prompt" [-d klasör]`.
+- Sözdizimi: `gemini-run <hizli|orta|derin|video|belge|denetim|taslak|claude|opus> "prompt" [-d klasör] | gemini-run test`.
 - Seçenekler/davranış: Kayıt: `~/.gemini/gemini-run-kullanim.csv`; `-d` çalışma klasörü.
 - Örnek: `gemini-run orta "prompt" [-d klasör]`.
 - Ürün: komuta göre stdout, rapor, klasör veya PNG.
@@ -45,7 +45,7 @@ Bu belge depodaki çalıştırılabilir araçların sözdizimini kaynak kodundan
 - Amaç: Ollama ile yerel metin işi yapar.
 - Sözdizimi: `yerel-run <temizle|etiketle|ozet|cevir|serbest> "prompt" [-m model]`.
 - Seçenekler/davranış: Prompt `-` ise stdin; kayıt `~/.ollama/yerel-run-kullanim.csv`.
-- Örnek: `yerel-run orta "prompt" [-m model]`.
+- Örnek: `yerel-run ozet "prompt" [-m model]`.
 - Ürün: komuta göre stdout, rapor, klasör veya PNG.
 - Tuzak: kullanıcı verisini prompta koymayın; kaynak/çıktı yolunu karıştırmayın; çıkış kodunu kontrol edin.
 

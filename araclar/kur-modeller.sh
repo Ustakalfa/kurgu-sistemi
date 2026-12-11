@@ -2,6 +2,15 @@
 set -euo pipefail
 kok="$HOME/.local/share/kurgu-araclar"
 mkdir -p "$kok"
+# Ollama istemcisi sunucuya yanıt vermiyorsa servisi başlat.
+if ! ollama list >/dev/null 2>&1; then
+ brew services start ollama >/dev/null 2>&1 || { ollama serve > "$kok/ollama.log" 2>&1 & }
+ for (( saniye=0; saniye<20; saniye++ )); do
+  ollama list >/dev/null 2>&1 && break
+  sleep 1
+ done
+ ollama list >/dev/null 2>&1 || { print -u2 "Ollama 20 saniyede hazır olmadı"; exit 1; }
+fi
 # 16 GB bellek: her işi tamamlayıp sıradakine geç.
 for model in qwen3.5:9b gemma4:e4b bge-m3 qwen3-embedding:0.6b; do
  ollama list | grep -Fq "$model" || ollama pull "$model"

@@ -41,7 +41,7 @@
 | seçimler çakışıyor | zaman aralıkları kesişiyor | uyarıdaki atlanan aralıkları düzelt |
 | loudnorm ölçümü yok | ses akışı/ffmpeg | ffprobe ile ses akışını ve ffmpeg stderr'ini incele |
 | `dogrula.sh` gizli içerik buldu | kamu dosyasına veri sızdı | satırı kaldır, yer tutucu kullan, tekrar tara |
-| yedek geri gelmedi | `.yedek-* ` hedefi var | bağlantıyı doğrula, doğru zaman damgalı yedeği seç |
+| yedek geri gelmedi | `~/.cache/kurgu-sistemi/yedek/<tarih>/` içinde hedef var | bağlantıyı doğrula, doğru zaman damgalı yedeği seç |
 | disk hızla doluyor | proxy/render/model | türetilmişleri ayır; onaylı teslimi koruyarak temizlik planla |
 
 `render_frame` CLI komut listesinde görünmez çünkü FilmCraft MCP aracıdır; Claude MCP üzerinden kareyi denetlemelidir. `timeline.razor` tanımında `time` tick (254016000000 tick/sn) ister; MCP ve CLI komut çağrılarında `seconds`, `frame` veya `timecode` takma adı kabul edilir.
@@ -59,7 +59,7 @@
 
 ## Veri kurtarma
 
-Ham dosyayı silmeyin veya üzerine yazmayın. Kurulumun taşıdığı önceki hedefler `.yedek-<zaman>` adını alır. Geri almadan önce sembolik bağın hedefini ve yedeğin içeriğini salt okunur inceleyin. FilmCraft projesi açılmıyorsa önce proje dosyasının kopyasını alın; elle JSON düzenleme biçimi doğrulanmadı.
+Ham dosyayı silmeyin veya üzerine yazmayın. Kurulumun taşıdığı önceki hedefler `~/.cache/kurgu-sistemi/yedek/<tarih>/` altına taşınır. Geri almadan önce sembolik bağın hedefini ve yedeğin içeriğini salt okunur inceleyin. FilmCraft projesi açılmıyorsa önce proje dosyasının kopyasını alın; elle JSON düzenleme biçimi doğrulanmadı.
 
 ## FilmCraft köprüsü için derin tanı
 

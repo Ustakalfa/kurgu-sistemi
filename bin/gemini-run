@@ -4,6 +4,7 @@ typeset -A _model_ortam
 for _ad in ${(k)parameters[(I)(CODEX_*|GEMINI_*|YEREL_*)]}; do _model_ortam[$_ad]=${(P)_ad}; done
 [[ -f "$HOME/.config/kurgu-sistemi/modeller.env" ]] && source "$HOME/.config/kurgu-sistemi/modeller.env"
 for _ad in ${(k)_model_ortam}; do typeset -g "$_ad=${_model_ortam[$_ad]}"; done
+export PATH="$HOME/.local/bin:/opt/homebrew/opt/node@22/bin:/usr/local/opt/node@22/bin:/opt/homebrew/bin:$PATH"
 # gemini-run <tür> "prompt" [-d klasör] | gemini-run test
 emulate -L zsh
 set -u

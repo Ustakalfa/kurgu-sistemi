@@ -21,7 +21,7 @@ if (( ! kuru && ! $+commands[brew] )); then
 fi
 if [[ ! -f "$repo/vendor/avenoxskills/skills/avenox-video/SKILL.md" ]]; then
  if (( kuru )); then print 'Gerekli: git submodule update --init --recursive';
- else command git submodule update --init --recursive || exit 1; fi
+ else command git -C "$repo" submodule update --init --recursive || exit 1; fi
 fi
 if (( ! kuru && ! evet && (skills || bin || mcp || araclar || claude_md || claude_md_kaldir || hooks || guncelle_kancasi || guncelle_kancasi_kaldir) )); then
  print -n 'Genel kullanıcı ayarları (~/.claude/skills, ~/.local/bin, Claude MCP, ~/.claude/CLAUDE.md hookify kuralı ve ~/.claude/settings.json kancası) değişecek. Onaylıyor musunuz? [e/H] '
@@ -36,20 +36,28 @@ fi
 if (( temizle )); then
  python3 "$repo/araclar/temiz-kurulum.py" clean $([[ $kuru == 1 ]] && print -- --dry) || exit 1
 fi
-if [[ ! -f $sahip_dosyasi ]] && { [[ ! -f $model_ayar ]] || ! cmp -s -- "$repo/config/modeller.ornek.env" "$model_ayar"; }; then
+if [[ ! -f $sahip_dosyasi ]] && { (( temizle )) || [[ ! -f $model_ayar ]]; } && { [[ ! -f $model_ayar ]] || ! cmp -s -- "$repo/config/modeller.ornek.env" "$model_ayar"; }; then
  print "Model ayarı: $repo/config/modeller.ornek.env → $model_ayar"
- if (( ! kuru )); then mkdir -p -- "${model_ayar:h}"; cp -- "$repo/config/modeller.ornek.env" "$model_ayar"; fi
+ if (( ! kuru )); then
+  mkdir -p -- "${model_ayar:h}"
+  if [[ -f $model_ayar ]]; then
+   model_yedek="$HOME/.cache/kurgu-sistemi/yedek/$(date +%Y%m%d-%H%M%S)/.config/kurgu-sistemi/modeller.env"
+   mkdir -p -- "${model_yedek:h}"; cp -p -- "$model_ayar" "$model_yedek" || exit 1
+   print "Yedek: $model_yedek"
+  fi
+  cp -- "$repo/config/modeller.ornek.env" "$model_ayar" || exit 1
+ fi
 fi
 # Yalnız bu depoya işaret eden kırık bağları kaldır.
 if (( skills || bin )); then
  for dizin in "$HOME/.claude/skills" "$HOME/.local/bin"; do
   [[ -d $dizin ]] || continue
-  for bag in "$dizin"/*(N@); do
-   [[ -e $bag ]] && continue
-   hedef_bag=$(readlink "$bag")
+  for bag_link in "$dizin"/*(N@); do
+   [[ -e $bag_link ]] && continue
+   hedef_bag=$(readlink "$bag_link")
    [[ $hedef_bag == "$repo"/* ]] || continue
-   print "Kırık depo bağı kaldır: $bag"
-   (( kuru )) || rm -- "$bag"
+   print "Kırık depo bağı kaldır: $bag_link"
+   (( kuru )) || rm -- "$bag_link"
   done
  done
 fi
@@ -57,8 +65,8 @@ yedek_kok="$HOME/.cache/kurgu-sistemi/yedek"
 yedek_tarihi=$(date '+%Y%m%d-%H%M%S')
 run() { print -r -- "Komut: ${(q)@}"; (( kuru )) || "$@"; }
 bagla() {
- local kaynak hedef eski_yedek_kok ad yedek eski_hedef yedek_dizin
- kaynak=$1; hedef=$2; eski_yedek_kok=$3; ad=${hedef:t}
+ local kaynak hedef ad yedek eski_hedef yedek_dizin
+ kaynak=$1; hedef=$2; ad=${hedef:t}
  [[ -e $kaynak ]] || { print -u2 "Kaynak yok: $kaynak"; return 1; }
  if [[ -L $hedef && ${hedef:A} == ${kaynak:A} ]]; then print "Zaten bağlı: $hedef"; return 0; fi
  if [[ -L $hedef ]]; then
@@ -160,6 +168,9 @@ if (( hooks )); then
 fi
 if (( bag )); then
  run brew bundle --file "$repo/Brewfile"
+ for node_bin in /opt/homebrew/opt/node@22/bin /usr/local/opt/node@22/bin; do
+  [[ -d $node_bin ]] && { export PATH="$node_bin:$PATH"; break; }
+ done
  run npm install -g @openai/codex @anthropic-ai/claude-code repomix
  uv_araclar=1
  model="$HOME/.local/share/whisper-cpp/models/ggml-small.bin"
@@ -224,28 +235,35 @@ if (( bin || mcp )); then
  done
 fi
 if (( mcp )); then
+ claude_komut=$(command -v claude 2>/dev/null)
+ if [[ -z $claude_komut ]]; then
+  for aday in "$HOME/.local/bin/claude" "$HOME/.claude/local/claude" "$HOME/.npm-global/bin/claude" /opt/homebrew/bin/claude /usr/local/bin/claude; do
+   [[ -x $aday ]] && { claude_komut=$aday; break; }
+  done
+ fi
+ if [[ -z $claude_komut ]]; then print -u2 "MCP kaydı atlandı: claude komutu bulunamadı"; fi
  if (( ! bin )); then
   bagla "$repo/bin/filmcraft-ac" "$HOME/.local/bin/filmcraft-ac" "$HOME/.local/bin-yedek"
   bagla "$repo/bin/filmcraft-kopru" "$HOME/.local/bin/filmcraft-kopru" "$HOME/.local/bin-yedek"
  fi
  mcp_ekle() {
   local ad="$1"; shift
-  if (( ! kuru )) && claude mcp get "$ad" >/dev/null 2>&1; then
-   run claude mcp remove --scope user "$ad" || return 1
+  if (( ! kuru )) && "$claude_komut" mcp get "$ad" >/dev/null 2>&1; then
+   run "$claude_komut" mcp remove --scope user "$ad" || return 1
   fi
-  run claude mcp add --scope user "$ad" -- "$@"
+  run "$claude_komut" mcp add --scope user "$ad" -- "$@"
  }
- [[ -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft "$HOME/.local/bin/filmcraft-kopru" mcp --bridge 127.0.0.1:9876; }
- [[ -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft-headless "$HOME/.local/bin/filmcraft-cli" mcp; }
- [[ -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft "$HOME/.local/bin/effectcraft-cli" mcp --bridge 9877; }
- [[ -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft-headless "$HOME/.local/bin/effectcraft-cli" mcp --autosave; }
- [[ -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft "$HOME/.local/bin/soundcraft-cli" mcp --connect 7801; }
- [[ -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft-headless "$HOME/.local/bin/soundcraft-cli" mcp; }
- [[ -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft "$HOME/.local/bin/vectorcraft-cli" mcp --connect 127.0.0.1:7979; }
- [[ -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft-headless "$HOME/.local/bin/vectorcraft-cli" mcp --headless; }
- [[ -x "$HOME/.local/bin/pdfcraft-cli" ]] && { mcp_ekle pdfcraft "$HOME/.local/bin/pdfcraft-cli" mcp; }
- [[ -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft "$HOME/.local/bin/photocraft-cli" mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"; }
- [[ -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft-headless "$HOME/.local/bin/photocraft-cli" mcp; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft "$HOME/.local/bin/filmcraft-kopru" mcp --bridge 127.0.0.1:9876; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/filmcraft-cli" ]] && { mcp_ekle filmcraft-headless "$HOME/.local/bin/filmcraft-cli" mcp; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft "$HOME/.local/bin/effectcraft-cli" mcp --bridge 9877; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/effectcraft-cli" ]] && { mcp_ekle effectcraft-headless "$HOME/.local/bin/effectcraft-cli" mcp --autosave; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft "$HOME/.local/bin/soundcraft-cli" mcp --connect 7801; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/soundcraft-cli" ]] && { mcp_ekle soundcraft-headless "$HOME/.local/bin/soundcraft-cli" mcp; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft "$HOME/.local/bin/vectorcraft-cli" mcp --connect 127.0.0.1:7979; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/vectorcraft-cli" ]] && { mcp_ekle vectorcraft-headless "$HOME/.local/bin/vectorcraft-cli" mcp --headless; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/pdfcraft-cli" ]] && { mcp_ekle pdfcraft "$HOME/.local/bin/pdfcraft-cli" mcp; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft "$HOME/.local/bin/photocraft-cli" mcp --bridge 127.0.0.1:7878 --control-token-file "$HOME/.config/photocraft/control-token"; }
+ [[ -n $claude_komut && -x "$HOME/.local/bin/photocraft-cli" ]] && { mcp_ekle photocraft-headless "$HOME/.local/bin/photocraft-cli" mcp; }
 else
  print 'MCP isteğe bağlı: --mcp veya --hepsi ile claude mcp add çalışır.'
 fi
@@ -281,14 +299,19 @@ if (( araclar )); then
  done
  print 'Ağır modeller için ayrıca --modeller kullanın.'
 fi
-if (( remotion )); then print 'Remotion: npm ci'; (( kuru )) || (cd "$repo/remotion" && npm ci); fi
+if (( remotion )); then
+ for node_bin in /opt/homebrew/opt/node@22/bin /usr/local/opt/node@22/bin; do
+  [[ -d $node_bin ]] && { export PATH="$node_bin:$PATH"; break; }
+ done
+ print 'Remotion: npm ci'; (( kuru )) || (cd "$repo/remotion" && npm ci)
+fi
 if (( bag || kuru )); then
 print '\nBağımlılık raporu:'
 for komut in ffmpeg whisper-cli node python3 uv ollama agy codex filmcraft-cli edge-tts auto-editor gh; do
- if (( $+commands[$komut] )); then surum=$("$komut" --version 2>&1 | head -1); print "VAR $komut: $surum"; else print "YOK $komut"; fi
+ if command -v "$komut" >/dev/null 2>&1; then surum=$("$komut" --version 2>&1 | head -1); print "VAR $komut: $surum"; else print "YOK $komut"; fi
 done
 [[ -d /Applications/FilmCraft.app ]] && print 'VAR FilmCraft.app' || print 'YOK FilmCraft.app'
-if (( $+commands[ollama] )); then ollama list 2>/dev/null | head -4; fi
+if command -v ollama >/dev/null 2>&1; then ollama list 2>/dev/null | head -4; fi
 print 'Node uyumluluğu: remotion/NODE_SURUMU.md (22.23.3 ve 24.22.0 doğrulanmış).'
 
 fi
@@ -301,7 +324,7 @@ for ad in filmcraft effectcraft soundcraft vectorcraft pdfcraft photocraft; do
  esac
  [[ -x "$HOME/.local/bin/$ad-cli" || -x "/Applications/$uygulama.app/Contents/MacOS/$ad-cli" ]] || print -r -- "- $uygulama: ArtCraft Launcher'dan kurun ($ad-cli eksik)."
 done
-(( $+commands[agy] )) || print -r -- '- agy: Antigravity uygulamasında CLI’yı etkinleştirip hesabınızla etkileşimli giriş yapın.'
+command -v agy >/dev/null 2>&1 || print -r -- '- agy: Antigravity uygulamasında CLI’yı etkinleştirip hesabınızla etkileşimli giriş yapın.'
 print -r -- '- Gemini: ağ ve kota kullanan kısa doğrulamayı elle `gemini-run test` ile yapın.'
 [[ -f "$HOME/.codex/auth.json" ]] || print -r -- '- Codex: codex login ile giriş yapın.'
 [[ -d "$HOME/.claude" ]] || print -r -- '- Claude: resmî giriş akışını tamamlayın.'

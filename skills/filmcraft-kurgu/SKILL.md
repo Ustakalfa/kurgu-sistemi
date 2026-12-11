@@ -21,10 +21,10 @@ Gemini, `gemini-run video -d klasör` ile ham çekimi izler ve en iyi anları za
 
 ## Bağlantı
 
-- **Penceresiz:** `.mcp.json` içindeki `filmcraft-headless` (`filmcraft-cli mcp`) otomatik işler için.
+- **Penceresiz:** `--scope user` ile kaydedilen `filmcraft-headless` (`filmcraft-cli mcp`) otomatik işler için.
 - **Canlı:** Önce `filmcraft-ac [proje.fcproj]` ile uygulamayı anahtarlı olarak 9876 portunda aç; MCP `filmcraft` kaydı `filmcraft-kopru mcp --bridge 127.0.0.1:9876` çalıştırır. FilmCraft 0.13+ canlı kontrol için uygulama ve CLI tarafında aynı `FILMCRAFT_CONTROL_TOKEN` anahtarını zorunlu kılar. Anahtar `~/.config/filmcraft/control-token` içinde izin 600 ile kalır; bu herkese açık depoya veya kasaya asla yazılmaz.
 - Tercih edilen CLI yolu `filmcraft-cli run adimlar.jsonl`; her satır `{"id":"komut","params":{...}}`. Eski MCP yardımcı yolu da vardır.
-- Satır satır adım dosyası için `python3 -I araclar/filmcraft-mcp.py ~/.local/bin/filmcraft-cli adimlar.txt`; her satır `araç_adı {json}`. Bu yardımcı penceresiz MCP açar. Komut ve parametrelerin tam kaynağı `araclar/filmcraft-komutlar.txt`.
+- Satır satır adım dosyası için `python3 -I remotion/araclar/filmcraft-mcp.py ~/.local/bin/filmcraft-cli adimlar.txt`; her satır `araç_adı {json}`. Bu yardımcı penceresiz MCP açar. Komut ve parametrelerin tam kaynağı `remotion/araclar/filmcraft-komutlar.txt`.
 
 ## Test edilmiş sıra
 
@@ -55,7 +55,7 @@ Bu bölüm yalnız kullanıcı “al” dedikten sonra uygulanır. Önce `comman
 | Efekt | `effects.setParam`; `effects.setInterpolation` | `clip`, `effect`, `param`, `value`, `time`, `keyframe:true` ile animasyon; `mediaTime`, `interpolation` ile geçiş ayarı. |
 | Dışa aktarım | `export.quick`; `export.presets.list` | Yalnız kullanıcı “al” dedikten sonra kullanılır; önce `query`, `category`, `format`, `favorites` ile önayar aranır, sonra gerçek önayar adıyla `path`, `preset`, `wait:true` kullanılır. |
 
-Her değişiklikten sonra `sequence_inspect` ile doğrula; kritik karelerde `render_frame` ile görsel kontrol yap. Yalnız onaylı dışa aktarım sonrasında dosyayı `ffprobe` ile kontrol et. Reels sekansı baştan **2160×3840** kurulur. FilmCraft 0.17.1 alfa sürümüdür: hata halinde adımı tekrar etme, hatayı ve mevcut durumu Claude'a raporla. Komut uydurma; yalnızca `araclar/filmcraft-komutlar.txt` içindeki adları kullan.
+Her değişiklikten sonra `sequence_inspect` ile doğrula; kritik karelerde `render_frame` ile görsel kontrol yap. Yalnız onaylı dışa aktarım sonrasında dosyayı `ffprobe` ile kontrol et. Reels sekansı baştan **2160×3840** kurulur. FilmCraft 0.17.1 alfa sürümüdür: hata halinde adımı tekrar etme, hatayı ve mevcut durumu Claude'a raporla. Komut uydurma; yalnızca `remotion/araclar/filmcraft-komutlar.txt` içindeki adları kullan.
 
 Ayrı `filmcraft-cli` çağrıları arasında durum korunmaz: `--project p.fcproj import` tek başına projeyi kaydetmez. Çok adımlı işi tek `run script.jsonl` içinde yürüt ve sonuna `file.save` koy. Canlı MCP `ui_screenshot` yalnız `max_side` ve `panel` parametrelerini alır; `path` yoktur, görüntü base64 döner.
 

@@ -11,7 +11,7 @@ Tek giriş: `./kurgu/kurgu` veya `./kurgu/kurgu yardim`. Bir araç için `./kurg
 | Altyazı | `whisper-cli` ile konuşma çözümleme; model yolunu ayrıca sağlayın |
 | Grafik ve efekt | Remotion (`npx remotion`), HyperFrames (`npx hyperframes`), EffectCraft (`effectcraft-cli`) |
 | Ses ve müzik | `ses/ses-temizle`, `muzik/muzik-uret`, [Ses teslimi](teslim/KULLANIM.md), [jingle](muzik/KURULUM.md), [seslendirme](seslendirme/KURULUM.md), `edge-tts`, SoundCraft |
-| Görsel ve kapak | `mflux-generate-z-image`, `mflux-generate-z-image-turbo`, [RealESRGAN](realesrgan/README_macos.md), PhotoCraft, [ürün stüdyosu](urun-studyo/KURULUM.md) |
+| Görsel ve kapak | `mflux-generate-z-image`, `mflux-generate-z-image-turbo`, RealESRGAN (`realesrgan/README_macos.md` yerelde oluşturulur), PhotoCraft, [ürün stüdyosu](urun-studyo/KURULUM.md) |
 | 3D ve hareket | [Blender sinema](blender/KURULUM.md), [canlı köprü](blender/canli/KULLANIM.md), [ürün 3D](3d-model/KURULUM.md), [3D tur](3d-tur/KURULUM.md), [derinlik](derinlik/KURULUM.md) |
 | Takip ve sabitleme | [Takip/sabitleme](takip/KURULUM.md) |
 | Nesne temizleme | `temizlik/temizle.sh`; [Video temizlik](temizlik/KURULUM.md) |

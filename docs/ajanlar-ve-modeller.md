@@ -120,7 +120,7 @@ Yerel görsel sırası: mflux Z-Image q8 üretimi → SAM2 maske → Real-ESRGAN
 4. Kullanıcı kesit listesini ve kurgu planını onaylar.
 5. Claude onaylı Craft ailesi adım dosyasını yazar; Codex penceresiz CLI ile uygular. Kullanıcı canlı izlemek isterse Claude canlı MCP kullanır.
 6. Codex Remotion/HyperFrames grafiklerini üretir; efekt kataloğu kullanılır.
-7. Yerel hat müzik, ses, altyazı ve ölçümlü renk/ışık işlerini tamamlar.
+7. Yerel hat müzik, ses ve altyazıyı tamamlar; renk/ışık için Claude adım dosyasını yazar, Codex CLI uygular ve ölçer.
 8. Gemini tüm videoyu 2 saniyede bir kare, ses ve altyazıyla tarar; Codex teknik geri bildirim verir.
 9. Claude yalnız işaretli yerleri inceler ve düzeltme kararını verir; Codex uygular.
 10. Codex videoyla aynı adlı kapağı hazırlar. Proje açık kalır; kullanıcı “al” deyince 4K export alınır.
@@ -217,18 +217,18 @@ Beceri seçimi için [HARITA](../skills/HARITA.md), uygulama düzeni için [ekip
 |---|---|
 | `kurgu-ekip` | Görev paylaşımı |
 | `sinema-kalitesi` | Teknik kapılar |
-| `filmcraft` | Kurgu komutları |
-| `effectcraft` | Motion ve kompozisyon |
-| `soundcraft` | Ses oturumu |
-| `vectorcraft` | Vektör varlık |
-| `photocraft` | Kapak ve katmanlı görsel |
-| `pdfcraft` | PDF işi |
-| `remotion` | Kod tabanlı motion |
-| `altyazi` | Konuşma ve SRT |
-| `ses` | Temizleme ve teslim |
-| `blender` | 3D sahne |
-| `renk` | LUT ve renk denetimi |
-| `muzik` | Müzik üretimi |
-| `kurgu-kontrol` | Son kurgu denetimi |
+| `filmcraft-kurgu` | Kurgu komutları |
+| `motion-graphics` | Motion ve kompozisyon |
+| `hyperframes-audio` | Ses oturumu |
+| `hyperframes-creative` | Vektör varlık |
+| `avenox-thumbnail` | Kapak ve katmanlı görsel |
+| `remotion-docs` | PDF işi |
+| `remotion-best-practices` | Kod tabanlı motion |
+| `embedded-captions` | Konuşma ve SRT |
+| `remotion-captions` | Temizleme ve teslim |
+| `hyperframes-cli` | 3D sahne |
+| `sinema-kalitesi` | LUT ve renk denetimi |
+| `music-to-video` | Müzik üretimi |
+| `checking-delivery` | Son kurgu denetimi |
 
 Adlar [HARITA](../skills/HARITA.md) ile eşleştirilir; eksik beceri otomatik kurulmaz.

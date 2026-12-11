@@ -18,8 +18,8 @@ Boş Mac’te önce Homebrew [resmî yönergesi](https://brew.sh/) ile kurulur; 
 3. **npm:** `./kurulum.sh --bagimliliklar` Codex, Claude Code ve repomix kurar. Remotion için `cd remotion && npm ci`; HyperFrames için `vendor/hyperframes` içindeki paket yönergesini izleyin.
 4. **Uygulamalar:** FilmCraft, EffectCraft, SoundCraft, VectorCraft, PdfCraft, PhotoCraft ve ArtCraft Launcher uygulamalarını üreticinin resmî dağıtımından; Blender'ı Brewfile üzerinden; Antigravity'yi Google'ın resmî sayfasından; DaVinci Resolve'u Blackmagic Design, HandBrake'i handbrake.fr, OBS'yi obsproject.com, Obsidian'ı obsidian.md adresinden kurun. Windows LM Studio için lmstudio.ai kullanın. Uygulama paketlerinin lisanslı dağıtım adresleri depoda tutulmaz.
 5. **Depo bağları:** `./kurulum.sh --skills --bin --araclar` becerileri, yürütücüleri ve kurgu araçlarını bağlar. FilmCraft, EffectCraft, SoundCraft, VectorCraft ve PdfCraft CLI dosyalarını ArtCraft Launcher `~/.local/bin/` altına kurar; PhotoCraft CLI uygulama paketindedir. `kurulum.sh` bulunan paket CLI dosyasını gerektiğinde bağlar.
-6. **MCP:** `./kurulum.sh --mcp` altı Craft ailesinin canlı ve başsız sunucularını kullanıcı kapsamına kaydeder; mevcut kayıtları atlar. [Craft MCP matrisi](craft-ailesi.md#craft-mcp-kurulum-matrisi-2026-12-09) adları ve portları gösterir. meta-ads isteğe bağlıdır; kendi hesabınızla bağlayın.
-7. **Claude:** `config/claude-settings.ornek.json` statusLine, SessionStart ve PreToolUse örneğidir. `hooks/` altındaki genel kancaları inceleyin. frontend-design, hookify, claude-md-management, claude-code-setup ve discernment-nudge eklentilerini resmî eklenti arayüzünden kurun. Kişisel marketplace ve Composio isteğe bağlıdır.
+6. **MCP:** `./kurulum.sh --mcp` altı Craft ailesinin canlı ve başsız sunucularını kullanıcı kapsamına kaydeder; mevcut kullanıcı kapsamı kayıtlarını kaldırıp yeniden ekler. [Craft MCP matrisi](craft-ailesi.md#craft-mcp-kurulum-matrisi-2026-12-09) adları ve portları gösterir. meta-ads isteğe bağlıdır; kendi hesabınızla bağlayın.
+7. **Claude:** `config/claude-settings.ornek.json` statusLine ve SessionStart örneğidir. `hooks/` altındaki genel kancaları inceleyin. frontend-design, hookify, claude-md-management, claude-code-setup ve discernment-nudge eklentilerini resmî eklenti arayüzünden kurun. Kişisel marketplace ve Composio isteğe bağlıdır.
 8. **Ajanlar:** Codex için `config/codex-config.ornek.toml`, Gemini için Antigravity girişi, Ollama için `brew services start ollama`, Windows için LM Studio yerel sunucusunu kullanın. [Ajanlar ve modeller](ajanlar-ve-modeller.md) görev paylaşımını açıklar.
 9. **Modeller:** `./kurulum.sh --modeller` tek tek indirir. Tahmini alan: ACE-Step ~12 GB, Magenta ~1 GB, venv ~1.2 GB, RIFE ~0.9 GB, Real-ESRGAN ~120 MB, SAM2 ~180 MB. Kaynakların sürüm ve checksum değerini indirme öncesi resmî kaynakta doğrulayın.
 10. **Doğrulama:** `kurgu durum` ve `./dogrula.sh`.
@@ -88,7 +88,7 @@ Whisper modeli `~/.local/share/whisper-cpp/models/ggml-small.bin` yoluna indiril
 
 ### 4. Claude Code
 
-Claude Code'un kurulum yöntemi bu depoda sabitlenmemiştir; resmi güncel kaynaktan kurun. Kurulumdan sonra `claude --version` ve sağlayıcının standart giriş akışını kullanın. Giriş komutunun adı depoda doğrulanmadı.
+Claude Code, `./kurulum.sh --bagimliliklar` ile npm üzerinden kurulur. Kurulumdan sonra `claude --version` ve sağlayıcının standart giriş akışını kullanın. Giriş komutunun adı depoda doğrulanmadı.
 
 ### 5. Codex CLI
 
@@ -107,7 +107,7 @@ codex login
 
 ### 6. Antigravity agy
 
-Antigravity uygulamasını Google'ın resmî sayfasından kurun. Uygulama içinden Antigravity CLI'yı etkinleştirin; uygulamanın kurduğu CLI dizinindeki `agy` Mach-O ikilisini `$HOME/.local/bin/agy` yoluna yerleştirin veya sembolik bağlayın. `gemini-run` yalnız bu sabit yolu kullanır; uygulama paketinin sürüme göre değişebilen iç yolunu betiklere yazmayın.
+Antigravity uygulamasını Google'ın resmî sayfasından kurun. Uygulama içinden Antigravity CLI'yı etkinleştirin; uygulamanın kurduğu CLI dizinindeki `agy` Mach-O ikilisini `$HOME/.local/bin/agy` yoluna yerleştirin veya sembolik bağlayın. `gemini-run` `$HOME/.local/bin` dizinini PATH başına ekler ve `agy` komutunu buradan bulur; uygulama paketinin sürüme göre değişebilen iç yolunu betiklere yazmayın.
 
 İlk Google hesabı girişini `agy` komutunu etkileşimli çalıştırarak tamamlayın. Ardından kısa kota ve model sınaması yapın; bu test uzun işe başlamadan önce de kullanılır:
 
@@ -160,7 +160,7 @@ claude mcp add filmcraft-headless -- "$HOME/.local/bin/filmcraft-cli" mcp
 EffectCraft, SoundCraft, PhotoCraft, VectorCraft ve PdfCraft ayrı uygulamalardır; ArtCraft Launcher üzerinden kurulur (indirme adresleri depoda doğrulanmadı). CLI'ler `~/.local/bin/<uygulama>-cli` konumunda olmalıdır; doğrulanan sürümler [Sürümler](surumler.md) sayfasındadır. `./kurulum.sh --bin --mcp` eksik PhotoCraft kontrol anahtarını da `~/.config/photocraft/control-token` yolunda üretir. Canlı köprü:
 
 ```sh
-craft-ac effectcraft
+craft-ac effect
 ```
 
 `dogrula.sh` Craft CLI'leri çalışmazsa yalnız uyarı verir; FilmCraft sürümü beklenenden farklıysa da uyarı verir, hata saymaz.
@@ -191,11 +191,15 @@ Doğrulanmış Node sürümleri için `remotion/NODE_SURUMU.md` dosyasına bakı
 | Seçenek | Etki |
 |---|---|
 | `--kuru` | Komutları gösterir, çalıştırmaz; tek başına tüm bölümleri seçer |
-| `--bagimliliklar` | Brewfile, uv araçları, Codex, Ollama modelleri ve Whisper modeli |
+| `--bagimliliklar` | Brewfile, uv araçları, Codex, Claude Code, repomix ve Whisper modeli; Ollama modelleri için ayrıca `--modeller` |
+| `--uv-araclar` | uv araçlarını kurar |
+| `--modeller` | Ollama ve diğer ağır modelleri kurar |
+| `--temizle` | Sahip makinesi dışında yerel temiz kurulum uygular; model ayarını yedekleyerek günceller |
+| `--araclar` | Kurgu araçlarını ve sarmalayıcılarını kurar |
 | `--skills` | HARITA'daki uygun becerileri `~/.claude/skills/` altına sembolik bağlar; kişisel kasa skill’lerini yalnız `BEYIN_KASASI` varsa bağlar |
 | `--kisisel-skills` | `bitirme-kocu` ve `fikir-bankasi` skill’lerini kasa koşulu olmadan bağlar |
 | `--bin` | `bin/*` araçlarını `~/.local/bin/` altına sembolik bağlar |
-| `--mcp` | canlı ve başsız FilmCraft MCP kayıtlarını ekler |
+| `--mcp` | kurulu Craft CLI’leri için canlı ve başsız MCP kayıtlarını kullanıcı kapsamına ekler |
 | `--remotion` | `remotion/` içinde `npm ci` çalıştırır |
 | `--claude-md` | `claude/CLAUDE.kurgu.md` işaretli bloğunu `~/.claude/CLAUDE.md` içine ekler veya günceller; diğer içeriği korur ve değişiklikte yedek alır |
 | `--claude-md-kaldir` | yalnız işaretli kurgu bloğunu kaldırır; `--claude-md` ile birlikte kullanılamaz |
@@ -203,11 +207,11 @@ Doğrulanmış Node sürümleri için `remotion/NODE_SURUMU.md` dosyasına bakı
 | `--guncelle-kancasi-kaldir` | Yalnız güncelleme komutunu içeren kancayı kaldırır |
 | `--hooks` | hookify kuruluysa `hooks/hookify.video-hatti.local.md` dosyasını proje `.claude/` dizinine bağlar; kurulu değilse bilgi verir |
 | `--evet` | Genel değişiklikler için onay sorusunu atlar |
-| `--hepsi` | bağımlılıklar, skills, bin, mcp, remotion, Claude bloğu, hooks ve güncelleme kancasını seçer; kaldırmayı seçmez |
+| `--hepsi` | temizle, bağımlılıklar, skills, bin, mcp, remotion, araçlar, Claude bloğu, hooks ve güncelleme kancasını seçer; kaldırmayı seçmez |
 
 Seçeneksiz çağrı kullanım metniyle çıkar. `--kuru` ile Claude bloğunun önerilen farkı gösterilir. `--claude-md-kaldir` yalnız işaretli bloğu çıkarır; var olan diğer Claude kuralları korunur.
 
-Var olan hedef farklıysa betik onu `.yedek-YYYYMMDD-HHMMSS` sonekli ada taşır ve yeni sembolik bağ kurar.
+Var olan hedef farklıysa betik onu `~/.cache/kurgu-sistemi/yedek/<tarih>/` altına özgün adıyla taşır ve yeni sembolik bağ kurar.
 
 ## Doğrulama
 
@@ -229,7 +233,7 @@ Komut henüz bağlı değilse mevcut klonda `./kur-yeni-mac.sh --otomatik` çal�
 
 ## Kaldırma ve geri alma
 
-Kurulum bağlantı kurduğu için hedef sembolik bağları elle kaldırmak geri alınabilir bir işlemdir; önce `ls -l` ile gerçekten bu depoya işaret ettiğini doğrulayın. Gerçek dosya ve klasör yedekleri `~/.claude/skills-yedek/<tarih>/` ve `~/.local/bin-yedek/<tarih>/` altında tutulur; özgün adına taşımadan önce hedefin boş olduğundan emin olun. Eski sembolik bağlar bu dizinlerdeki `baglar.txt` dosyasına `<ad> -> <eski hedef>` olarak kaydedilir; ilgili hedef dizinde şu tek satırlık zsh döngüsüyle geri bağlanabilir: `while IFS= read -r satir; do ad=${satir%% -> *}; hedef=${satir#* -> }; ln -s -- "$hedef" "$ad"; done < baglar.txt`. Depo silinse bile Homebrew paketleri, Ollama modelleri ve npm/uv araçları otomatik kaldırılmaz.
+Kurulum bağlantı kurduğu için hedef sembolik bağları elle kaldırmak geri alınabilir bir işlemdir; önce `ls -l` ile gerçekten bu depoya işaret ettiğini doğrulayın. Gerçek dosya ve klasör yedekleri `~/.cache/kurgu-sistemi/yedek/<tarih>/` altında tutulur; özgün adına taşımadan önce hedefin boş olduğundan emin olun. Eski sembolik bağlar bu dizinlerdeki `baglar.txt` dosyasına `<ad> -> <eski hedef>` olarak kaydedilir; ilgili hedef dizinde şu tek satırlık zsh döngüsüyle geri bağlanabilir: `while IFS= read -r satir; do ad=${satir%% -> *}; hedef=${satir#* -> }; ln -s -- "$hedef" "$ad"; done < baglar.txt`. Depo silinse bile Homebrew paketleri, Ollama modelleri ve npm/uv araçları otomatik kaldırılmaz.
 
 ## Sık hatalar
 

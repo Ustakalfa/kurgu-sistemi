@@ -8,7 +8,7 @@ for _ad in ${(k)_model_ortam}; do typeset -g "$_ad=${_model_ortam[$_ad]}"; done
 # 6-sol düşük seviye (2026-10-21 ölçüm: 6-luna 3/3 denemede görsel üretemedi, kaldırıldı). Tek üretim, kendi kendine tekrar yok.
 emulate -L zsh
 set -u
-export PATH="$HOME/.npm-global/bin:$HOME/.local/share/node/bin:/opt/homebrew/bin:$PATH"
+export PATH="$HOME/.npm-global/bin:$HOME/.local/share/node/bin:/opt/homebrew/opt/node@22/bin:/usr/local/opt/node@22/bin:/opt/homebrew/bin:$PATH"
 
 cikti="${1:-}"; prompt="${2:-}"
 if [[ -z "$cikti" || -z "$prompt" ]]; then

@@ -1,7 +1,6 @@
 {
   "statusLine": {"type": "command", "command": "printf 'kurgu sistemi'"},
   "hooks": {
-    "SessionStart": [{"hooks": [{"type": "command", "command": "$HOME/.local/bin/kurgu-guncelle --sessiz"}]}],
-    "PreToolUse": [{"matcher": "Write|Edit", "hooks": [{"type": "command", "command": "$HOME/.local/bin/kanca-denetle"}]}]
+    "SessionStart": [{"hooks": [{"type": "command", "command": "$HOME/.local/bin/kurgu-guncelle --sessiz"}]}]
   }
 }

@@ -37,11 +37,11 @@ cat döküm.txt | yerel-run temizle - > döküm-temiz.txt
 | `gemini-run video` | Gemini izler, Claude bulguyu okur |
 | Kurgu planı | Claude anlam haritası + kesit listesi; kullanıcı onayı zorunlu |
 | Craft ailesi (Film, Effect, Sound, Vector, Pdf, Photo ve Launcher ile açılan diğerleri) | Claude plan/adım dosyası yazar; Codex CLI uygular; kullanıcı canlı izlerse Claude MCP |
-| Renk | Claude MCP; her videoda zorunlu |
+| Renk | Claude adım dosyasını yazar; Codex CLI ile uygular ve ölçer; canlı izleme istenirse Claude MCP |
 | Remotion marka katmanı | Codex; mevcut tasarım ve 4K |
-| `.fcproj` teslim | Claude kaydeder, uygulamada açık bırakır; export yok |
+| `.fcproj` teslim | Codex CLI ile kaydeder, uygulamada açık bırakır; export yok |
 | Onay | Kullanıcı kontrol eder ve açıkça “al” der |
-| 4K export | Yalnız onaydan sonra Claude; dikey 2160×3840 / yatay 3840×2160 |
+| 4K export | Yalnız kullanıcı “al” dedikten sonra Codex CLI; dikey 2160×3840 / yatay 3840×2160 |
 | Ders kaydı | Claude; tarihli, kişisel bilgi temizlenmiş `not → kural` |
 
 ## Bitiş denetimi ve hata

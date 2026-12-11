@@ -119,7 +119,7 @@ Bu düzenin tam metni [Claude kural bloğunda](claude/CLAUDE.kurgu.md), devir ay
 
 ## Kurgu merkezi: `kurgu` komutu
 
-`./kurulum.sh --araclar` seçilen metin araçlarını `$HOME/.local/share/kurgu-araclar/` altına kopyalar ve `~/.local/bin` komutlarını kurar. Var olan her farklı dosya üzerine yazılmadan önce tarihli `.yedek-...` kopyası alınır. Ağır modeller ve ikililer indirilmez.
+`./kurulum.sh --araclar` seçilen metin araçlarını `$HOME/.local/share/kurgu-araclar/` altına kopyalar ve `~/.local/bin` komutlarını kurar. Var olan her farklı dosya üzerine yazılmadan önce `~/.cache/kurgu-sistemi/yedek/<tarih>/` altında kopyası alınır. Ağır modeller ve ikililer indirilmez.
 
 ```sh
 kurgu                    # gruplandırılmış araç menüsü

@@ -24,7 +24,7 @@ TOOLS = [
  ('Grafik & efekt','Remotion','npx','Kodla video grafiği oluşturur.','npx remotion compositions',None,[],None),
  ('Grafik & efekt','HyperFrames','npx','HyperFrames grafik aracını çağırır.','npx hyperframes girdi.mp4',None,[],None),
  ('Grafik & efekt','effectcraft-cli','effectcraft-cli','EffectCraft efekt komutlarını sunar.','effectcraft-cli girdi.mp4',None,['EffectCraft.app'],None),
- ('Grafik & efekt','craft-ac','craft-ac','Craft uygulamalarını açar.','craft-ac effectcraft',None,[],None),
+ ('Grafik & efekt','craft-ac','craft-ac','Craft uygulamalarını açar.','craft-ac effect',None,[],None),
  ('Görüntü onarım','temizle.sh','temizlik/temizle.sh','Videodaki nesneleri temizler.','temizlik/temizle.sh girdi.mp4 cikti.mp4 --nokta 0,500,350 --kutu 450,300,560,420','temizlik/KURULUM.md',['temizlik/modeller/lama_fp32.onnx','sam2-modeller'],None),
  ('Ses & müzik','teslim-ses','teslim/teslim-ses','Videonun sesini −14 LUFS / −1 dBTP’ye getirir, görüntüye dokunmaz; FilmCraft export sonrası şart.','teslim/teslim-ses girdi.mp4 -o teslim.mp4','teslim/KULLANIM.md',[],None),
  ('Ses & müzik','ses-temizle','ses/ses-temizle','Konuşma gürültüsünü temizler ve teslim sesini ayarlar.','ses/ses-temizle girdi.mp4 -o temiz.mp4',None,['deep-filter/deep-filter-0.5.6-aarch64-apple-darwin'],None),
@@ -56,7 +56,7 @@ TOOLS = [
  ('Yardımcı ekip','codex-run','codex-run','Codex ile görev yürütür.','codex-run hizli "Bu kurguyu özetle"',None,[],None),
  ('Yardımcı ekip','codex-img','codex-img','Codex ile görsel üretir.','codex-img kapak.png "Minimal kapak"',None,[],None),
  ('Yardımcı ekip','gemini-run','gemini-run','Gemini ile görev yürütür.','gemini-run hizli "Bu planı incele"',None,[],None),
- ('Yardımcı ekip','yerel-run','yerel-run','Ollama üzerinden yerel yardımcı çağırır.','yerel-run hizli "Metni özetle"',None,['ollama'],None),
+ ('Yardımcı ekip','yerel-run','yerel-run','Ollama üzerinden yerel yardımcı çağırır.','yerel-run ozet "Metni özetle"',None,['ollama'],None),
 ]
 
 def location(name):

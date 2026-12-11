@@ -26,8 +26,8 @@ HF_HOME=.hf-cache HF_HUB_DISABLE_XET=1 venv/bin/python parallax.py girdi.png \
 
 İstenen `~/Movies/Isler` klasörü bulunamadı; `~/Movies` altında da PNG yoktu. Örnek bir PNG ile beş saniyelik `push` testi yapılabilir:
 
-- [Video](test/push.mov): H.264, 2160×3840, 30 fps, 150 kare, 5.000 sn; 7,222,766 bayt.
-- [Derinlik haritası](test/derinlik.png): yaklaşık 214 KiB.
+- Video (`test/push.mov`): H.264, 2160×3840, 30 fps, 150 kare, 5.000 sn; 7,222,766 bayt.
+- Derinlik haritası (`test/derinlik.png`): yaklaşık 214 KiB.
 - Derinlik çıkarımı ve ilk model indirme: 155.5 sn. Toplam çalışma: 163.8 sn. Bu süreler ilk indirmeyi içerir; sıcak önbellek süresi ölçülmedi.
 - Disk: `venv` 835 MiB, `.uv-cache` 848 MiB, `.hf-cache` 102 MiB, `test` 7.2 MiB (`du -sh`). `uv` paket kurulumu 5 dk 01 sn sürdü.
 - Bu terminal oturumunda `torch.backends.mps.is_available()` yanlış döndü; test CPU üzerinde çalıştı. M4/MPS performansı doğrulanmadı.
@@ -40,11 +40,11 @@ HF_HOME=.hf-cache HF_HUB_DISABLE_XET=1 venv/bin/python parallax.py girdi.png \
 
 | Mod | Video | 0, 2.5, 4.9 sn temas görseli |
 | --- | --- | --- |
-| push | [sinif-push.mov](test/sinif-push.mov) | [sinif-push-temas.jpg](test/sinif-push-temas.jpg) |
-| pan | [sinif-pan.mov](test/sinif-pan.mov) | [sinif-pan-temas.jpg](test/sinif-pan-temas.jpg) |
-| orbit | [sinif-orbit.mov](test/sinif-orbit.mov) | [sinif-orbit-temas.jpg](test/sinif-orbit-temas.jpg) |
+| push | sinif-push.mov (`test/sinif-push.mov`) | sinif-push-temas.jpg (`test/sinif-push-temas.jpg`) |
+| pan | sinif-pan.mov (`test/sinif-pan.mov`) | sinif-pan-temas.jpg (`test/sinif-pan-temas.jpg`) |
+| orbit | sinif-orbit.mov (`test/sinif-orbit.mov`) | sinif-orbit-temas.jpg (`test/sinif-orbit-temas.jpg`) |
 
-[Derinlik haritası](test/sinif-derinlik.png). `ffprobe` her videoda 2160×3840, 30 fps, 150 kare ve 5.000 sn doğruladı. Temas görselleri üç adet 360 px genişliğinde kareyi yan yana gösterir. Görsel incelemede üç modda da belirgin kenar yırtılması veya bozulma görülmedi; hediye ve masa kenarlarında hafif yumuşama mevcut.
+Derinlik haritası (`test/sinif-derinlik.png`). `ffprobe` her videoda 2160×3840, 30 fps, 150 kare ve 5.000 sn doğruladı. Temas görselleri üç adet 360 px genişliğinde kareyi yan yana gösterir. Görsel incelemede üç modda da belirgin kenar yırtılması veya bozulma görülmedi; hediye ve masa kenarlarında hafif yumuşama mevcut.
 
 ## Ek çıktılar (2026-11-22)
 

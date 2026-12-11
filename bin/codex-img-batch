@@ -4,10 +4,12 @@
 # Paralel sınır pgrep -P $$ ile sayılır (macOS'ta jobs -r güvenilmez).
 emulate -L zsh
 set -u
+export PATH="$HOME/.local/bin:$PATH"
 liste="${1:-}"; paralel="${2:-2}"
 [[ -f "$liste" ]] || { print -u2 'Kullanım: codex-img-batch is-listesi.txt [paralel]'; exit 2; }
 
 satirlar=("${(@f)$(grep -v '^\s*$' "$liste" | grep -v '^#')}")
+[[ -z ${satirlar[*]} ]] && { print "codex-img-batch: iş yok"; exit 0; }
 for s in $satirlar; do
   parca=("${(@s:|:)s}")
   if (( ${#parca} < 2 )) || [[ -z "${parca[1]}" || -z "${parca[2]}" ]]; then
